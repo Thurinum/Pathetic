@@ -11,6 +11,15 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <EnableProfiling Condition="'$(EnableProfiling)' == ''">false</EnableProfiling>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(EnableProfiling)' == 'true'">
+    <DefineConstants>$(DefineConstants);PROFILING</DefineConstants>
+    <InterceptorsNamespaces>$(InterceptorsNamespaces);Pathetic.Profiling.Generated</InterceptorsNamespaces>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
   </PropertyGroup>

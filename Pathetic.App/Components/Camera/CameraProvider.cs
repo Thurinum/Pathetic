@@ -9,9 +9,9 @@ namespace Pathetic.App.Components.Camera;
 
 public sealed class CameraProvider(RenderWindow window) : IResourceUploader
 {
-    private CameraData _data;
+    private Gpu.Camera _data;
 
-    public void Set(in CameraData data)
+    public void Set(in Gpu.Camera data)
     {
         if (data.Equals(_data))
             return;
@@ -22,12 +22,12 @@ public sealed class CameraProvider(RenderWindow window) : IResourceUploader
 
     public Ray ScreenToCamera(Vector2 screenPosition01)
     {
-        if (_data.TanHalfFOV <= 0f)
+        if (_data.TanHalfFov <= 0f)
             return new Ray(_data.Origin, -Vector3.UnitZ);
 
         float aspect = window.Height > 0 ? window.Width / (float)window.Height : 1f;
-        float viewPlaneX = (2f * screenPosition01.X - 1f) * aspect * _data.TanHalfFOV;
-        float viewPlaneY = (1f - 2f * screenPosition01.Y) * _data.TanHalfFOV;
+        float viewPlaneX = (2f * screenPosition01.X - 1f) * aspect * _data.TanHalfFov;
+        float viewPlaneY = (1f - 2f * screenPosition01.Y) * _data.TanHalfFov;
 
         Vector3 direction = _data.Forward + viewPlaneX * _data.Right + viewPlaneY * _data.Up;
         return new Ray(_data.Origin, Vector3.Normalize(direction));
@@ -35,7 +35,7 @@ public sealed class CameraProvider(RenderWindow window) : IResourceUploader
 
     public IReadOnlyList<IResourceSpec> Resources { get; } =
     [
-        UniformBufferSpec.Of<CameraData>(ResourceName.Camera)
+        UniformBufferSpec.Of<Gpu.Camera>(Gpu.Bindings.PathTracer.Camera)
     ];
 
     public SceneChange DirtyChanges { get; private set; } = SceneChange.All;

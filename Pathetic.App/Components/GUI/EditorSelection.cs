@@ -9,9 +9,9 @@ using Pathetic.SceneGraph.Components;
 namespace Pathetic.App.Components.GUI;
 
 public class EditorSelection(InputActions input, RaycastService raycast, CameraProvider camera,
-    SparseSet<SpherePrimitive> spheres,
-    SparseSet<PlanePrimitive> planes,
-    SparseSet<TrianglePrimitive> triangles,
+    SparseSet<Gpu.Sphere> spheres,
+    SparseSet<Gpu.Plane> planes,
+    SparseSet<Gpu.Triangle> triangles,
     SnapshotBuffer<SelectionEntry> selections) : Component
 {
     private readonly Dictionary<Component, SelectionEntry> _selectionSet = [];

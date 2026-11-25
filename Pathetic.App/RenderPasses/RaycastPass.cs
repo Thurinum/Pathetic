@@ -7,19 +7,11 @@ namespace Pathetic.App.RenderPasses;
 
 public sealed class RaycastPass(RaycastService service, GpuReadback<HitResult> readback) : RenderPass
 {
-    public override string ShaderModule => "Raycast";
+    public override string ShaderModuleName => "Raycast";
 
     public override IReadOnlyList<IResourceSpec> Resources { get; } =
     [
-        UniformBufferSpec.Of<RaycastParams>(ResourceName.RaycastParams)
-    ];
-
-    public override IReadOnlyList<string> Inputs { get; } =
-    [
-        ResourceName.Planes,
-        ResourceName.Spheres,
-        ResourceName.Triangles,
-        ResourceName.MeshTransforms,
+        UniformBufferSpec.Of<RaycastParams>(Gpu.Bindings.Raycast.RaycastParams)
     ];
 
     protected override (uint x, uint y) DispatchSize(RenderContext ctx) => (1, 1);
@@ -34,9 +26,9 @@ public sealed class RaycastPass(RaycastService service, GpuReadback<HitResult> r
         {
             Origin = request.Origin,
             Direction = request.Direction,
-            PlaneCount = ctx.Resources.GetElementCount(ResourceName.Planes),
-            SphereCount = ctx.Resources.GetElementCount(ResourceName.Spheres),
-            TriangleCount = ctx.Resources.GetElementCount(ResourceName.Triangles),
+            PlaneCount = ctx.Resources.GetElementCount(Gpu.Bindings.Raycast.Planes),
+            SphereCount = ctx.Resources.GetElementCount(Gpu.Bindings.Raycast.Spheres),
+            TriangleCount = ctx.Resources.GetElementCount(Gpu.Bindings.Raycast.Triangles),
         };
         ctx.Cmd.UpdateBuffer(buffer, 0, data);
     }

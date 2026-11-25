@@ -1,15 +1,15 @@
 using System.Numerics;
-using Pathetic.App.Components;
+using Pathetic.App.MeshTransforms;
 using Pathetic.Renderer.Bvh;
 using Pathetic.Renderer.Buffers;
 
 namespace Pathetic.App.Bvh;
 
-public sealed class SceneBvh(
-    StructuredBuffer<SpherePrimitive> spheres,
-    StructuredBuffer<PlanePrimitive> planes,
-    StructuredBuffer<TrianglePrimitive> triangles,
-    StructuredBuffer<MeshTransform> meshTransforms)
+public sealed partial class SceneBvh(
+    StructuredBuffer<Gpu.Sphere> spheres,
+    StructuredBuffer<Gpu.Plane> planes,
+    StructuredBuffer<Gpu.Triangle> triangles,
+    StructuredBuffer<Gpu.MeshTransform> meshTransforms)
 {
     private const uint PlaneType = 0;
     private const uint SphereType = 1;
@@ -21,8 +21,8 @@ public sealed class SceneBvh(
     private uint _transformRevision;
 
     public uint Version { get; private set; }
-    public GpuBvhNode[] Nodes { get; private set; } = [];
-    public GpuBvhPrimitiveRef[] PrimitiveRefs { get; private set; } = [];
+    public Gpu.BvhNode[] Nodes { get; private set; } = [];
+    public Gpu.BvhPrimitiveRef[] PrimitiveRefs { get; private set; } = [];
 
     public bool IsDirty { get =>
         !field
@@ -32,6 +32,7 @@ public sealed class SceneBvh(
         || _transformRevision != meshTransforms.Revision; private set;
     }
 
+    [Profile]
     public void Rebuild()
     {
         List<BvhPrimitiveRef> references = [];
@@ -39,8 +40,8 @@ public sealed class SceneBvh(
         AppendPlanes(references);
         AppendTriangles(references);
 
-        List<GpuBvhNode> nodes = [];
-        List<GpuBvhPrimitiveRef> primitiveRefs = [];
+        List<Gpu.BvhNode> nodes = [];
+        List<Gpu.BvhPrimitiveRef> primitiveRefs = [];
 
         if (references.Count > 0)
         {
@@ -60,10 +61,10 @@ public sealed class SceneBvh(
 
     private void AppendSpheres(List<BvhPrimitiveRef> references)
     {
-        ReadOnlySpan<SpherePrimitive> source = spheres.Values;
+        ReadOnlySpan<Gpu.Sphere> source = spheres.Values;
         for (uint i = 0; i < source.Length; i++)
         {
-            SpherePrimitive sphere = source[(int)i];
+            Gpu.Sphere sphere = source[(int)i];
             Vector3 radius = new(sphere.Radius);
             references.Add(new BvhPrimitiveRef(
                 SphereType,
@@ -74,14 +75,14 @@ public sealed class SceneBvh(
 
     private void AppendPlanes(List<BvhPrimitiveRef> references)
     {
-        ReadOnlySpan<PlanePrimitive> source = planes.Values;
+        ReadOnlySpan<Gpu.Plane> source = planes.Values;
         for (uint i = 0; i < source.Length; i++)
         {
-            PlanePrimitive plane = source[(int)i];
-            Vector3 p0 = plane.Point - plane.ExtentX - plane.ExtentY;
-            Vector3 p1 = plane.Point + plane.ExtentX - plane.ExtentY;
-            Vector3 p2 = plane.Point - plane.ExtentX + plane.ExtentY;
-            Vector3 p3 = plane.Point + plane.ExtentX + plane.ExtentY;
+            Gpu.Plane plane = source[(int)i];
+            Vector3 p0 = plane.Center - plane.U - plane.V;
+            Vector3 p1 = plane.Center + plane.U - plane.V;
+            Vector3 p2 = plane.Center - plane.U + plane.V;
+            Vector3 p3 = plane.Center + plane.U + plane.V;
 
             AxisAlignedBoundingBox bounds = AxisAlignedBoundingBox.Empty
                 .Include(p0).Include(p1).Include(p2).Include(p3);
@@ -92,12 +93,12 @@ public sealed class SceneBvh(
 
     private void AppendTriangles(List<BvhPrimitiveRef> references)
     {
-        ReadOnlySpan<TrianglePrimitive> source = triangles.Values;
-        ReadOnlySpan<MeshTransform> transforms = meshTransforms.Values;
+        ReadOnlySpan<Gpu.Triangle> source = triangles.Values;
+        ReadOnlySpan<Gpu.MeshTransform> transforms = meshTransforms.Values;
 
         for (uint i = 0; i < source.Length; i++)
         {
-            TrianglePrimitive triangle = source[(int)i];
+            Gpu.Triangle triangle = source[(int)i];
 
             AxisAlignedBoundingBox bounds = AxisAlignedBoundingBox.Empty
                 .Include(triangle.V0).Include(triangle.V1).Include(triangle.V2);
@@ -109,7 +110,7 @@ public sealed class SceneBvh(
         }
     }
 
-    private static AxisAlignedBoundingBox TransformBounds(AxisAlignedBoundingBox bounds, MeshTransform transform)
+    private static AxisAlignedBoundingBox TransformBounds(AxisAlignedBoundingBox bounds, Gpu.MeshTransform transform)
     {
         AxisAlignedBoundingBox result = AxisAlignedBoundingBox.Empty;
 

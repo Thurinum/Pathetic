@@ -20,26 +20,17 @@ public sealed class EditorSelectionMaskPass : RenderPass
         public uint Count;
     }
 
-    public override string ShaderModule => "EditorSelectionMask";
+    public override string ShaderModuleName => "EditorSelectionMask";
 
     public override IReadOnlyList<IResourceSpec> Resources { get; } =
     [
-        new TextureSpec(ResourceName.SelectionMask, PixelFormat.R32_UInt, TextureUsage.Sampled | TextureUsage.Storage, new AutoSize()),
-        UniformBufferSpec.Of<Params>(ResourceName.Params),
-    ];
-
-    public override IReadOnlyList<string> Inputs { get; } =
-    [
-        ResourceName.Selections,
-        ResourceName.Spheres,
-        ResourceName.Planes,
-        ResourceName.Triangles,
-        ResourceName.MeshTransforms,
+        new TextureSpec(Gpu.Bindings.EditorSelectionMask.SelectionMask, PixelFormat.R32_UInt, TextureUsage.Sampled | TextureUsage.Storage, new AutoSize()),
+        UniformBufferSpec.Of<Params>(Gpu.Bindings.EditorSelectionMask.Params),
     ];
 
     public override void Upload(RenderContext ctx, DeviceBuffer buffer, bool resized)
     {
-        uint count = ctx.Resources.GetElementCount(ResourceName.Selections);
+        uint count = ctx.Resources.GetElementCount(Gpu.Bindings.EditorSelectionMask.Selections);
         ctx.Cmd.UpdateBuffer(buffer, 0, new Params { Count = count });
     }
 }

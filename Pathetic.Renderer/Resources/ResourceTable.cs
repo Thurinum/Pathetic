@@ -10,7 +10,6 @@ internal readonly record struct ResourceKey(string Name, RenderPass? Owner);
 
 internal sealed class ResourceTable : IResourceMetadata, IDisposable
 {
-    private const string FrameStateName = "frameState";
     private readonly Dictionary<ResourceKey, RenderGraphResource> _resources = [];
     private readonly HashSet<string> _reallocated = [];
     private readonly HashSet<string> _resized = [];
@@ -20,7 +19,7 @@ internal sealed class ResourceTable : IResourceMetadata, IDisposable
 
     public ResourceTable()
     {
-        Declare(UniformBufferSpec.Of<FrameState>(FrameStateName));
+        Declare(UniformBufferSpec.Of<Gpu.FrameState>(Gpu.Bindings.FrameState.FrameStateResource));
     }
 
     private SceneChange _pendingChanges;
@@ -49,6 +48,7 @@ internal sealed class ResourceTable : IResourceMetadata, IDisposable
                 UniformBufferSpec s => CreateUniformBuffer(device, s),
                 TextureSpec s => CreateTexture(device, s, width, height),
                 SamplerSpec s => CreateSampler(device, s),
+                RwBufferSpec s => CreateRwBuffer(device, s),
                 IStructuredBufferSpec s => CreateBuffer(device, s, entry, Math.Max(s.InitialCapacity, s.ElementCount)),
                 _ => throw new UnreachableException($"Unknown resource spec {entry.Spec.GetType().Name}")
             };
@@ -58,6 +58,7 @@ internal sealed class ResourceTable : IResourceMetadata, IDisposable
         _lastHeight = height;
     }
     
+    [Profile]
     public IReadOnlySet<string> Upload(GraphicsDevice device, RenderContext ctx)
     {
         _reallocated.Clear();
@@ -98,11 +99,11 @@ internal sealed class ResourceTable : IResourceMetadata, IDisposable
         }
 
         // Hard-coded and deliberately last: shaders must observe this frame's revision.
-        ctx.Cmd.UpdateBuffer(GetResource<DeviceBuffer>(FrameStateName), 0, new FrameState
+        ctx.Cmd.UpdateBuffer(GetResource<DeviceBuffer>(Gpu.Bindings.FrameState.FrameStateResource), 0, new Gpu.FrameState
         {
             FrameIndex = ctx.FrameIndex,
             DeltaTime = ctx.DeltaTime,
-            SceneRevision = SceneRevision
+            SceneRevision = (int)SceneRevision
         });
 
         return _reallocated;
@@ -221,6 +222,12 @@ internal sealed class ResourceTable : IResourceMetadata, IDisposable
         return device.ResourceFactory.CreateBuffer(bufferDesc);
     }
     
+    private static DeviceBuffer CreateRwBuffer(GraphicsDevice device, RwBufferSpec spec)
+    {
+        var bufferDesc = new BufferDescription(spec.SizeInBytes, BufferUsage.StructuredBufferReadWrite, spec.Stride);
+        return device.ResourceFactory.CreateBuffer(bufferDesc);
+    }
+
     private static Texture CreateTexture(GraphicsDevice device, TextureSpec spec, uint framebufferWidth, uint framebufferHeight)
     {
         UIntVector2 size = spec.SizePolicy switch

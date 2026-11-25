@@ -9,13 +9,12 @@ public readonly record struct ConvergencePlan(
     uint SamplesPerPixel,
     uint MaxFrames);
 
-public sealed class ConvergenceController(
+public sealed partial class ConvergenceController(
     IOptions<TemporalAccumulationOptions> temporalAccumulation,
     IOptions<PathTracerOptions> pathTracer,
     RenderDebugSettings debug)
 {
     private uint? _lastFrameIndex;
-    private uint _framesSinceReset;
     private bool _runPathTracer = true;
     private bool _wasMoving;
     private bool _wasTaaEnabled = true;
@@ -25,6 +24,7 @@ public sealed class ConvergenceController(
 
     public void Invalidate() => _invalidated = true;
 
+    [Profile]
     public ConvergencePlan GetPlan(uint frameIndex, SceneChange sceneRevision)
     {
         if (_lastFrameIndex == frameIndex)
@@ -46,15 +46,15 @@ public sealed class ConvergenceController(
 
         if (resetAccumulation)
         {
-            _framesSinceReset = 0;
+            FramesSinceReset = 0;
             _runPathTracer = true;
         }
         else
         {
-            if (_runPathTracer && _framesSinceReset < uint.MaxValue)
-                _framesSinceReset++;
+            if (_runPathTracer && FramesSinceReset < uint.MaxValue)
+                FramesSinceReset++;
 
-            _runPathTracer = maxFrames == 0 || _framesSinceReset < maxFrames;
+            _runPathTracer = maxFrames == 0 || FramesSinceReset < maxFrames;
         }
 
         uint samplesPerPixel = isMoving
