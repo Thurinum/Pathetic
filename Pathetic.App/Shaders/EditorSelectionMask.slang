@@ -18,9 +18,9 @@ RWTexture2D<uint> selectionMask;
 ConstantBuffer<Params> params;
 ConstantBuffer<Camera> camera;
 StructuredBuffer<Selection> selections;
-StructuredBuffer<Plane, ScalarDataLayout> planes;
-StructuredBuffer<Sphere, ScalarDataLayout> spheres;
-StructuredBuffer<Triangle, ScalarDataLayout> triangles;
+StructuredBuffer<Plane> planes;
+StructuredBuffer<Sphere> spheres;
+StructuredBuffer<Triangle> triangles;
 
 static const uint INDEX_NONE = ~0u;
 

@@ -25,9 +25,9 @@ struct RaycastHit
 }
 
 ConstantBuffer<Params> raycastParams;
-StructuredBuffer<Plane, ScalarDataLayout> planes;
-StructuredBuffer<Sphere, ScalarDataLayout> spheres;
-StructuredBuffer<Triangle, ScalarDataLayout> triangles;
+StructuredBuffer<Plane> planes;
+StructuredBuffer<Sphere> spheres;
+StructuredBuffer<Triangle> triangles;
 RWStructuredBuffer<RaycastHit> raycastHits;
 
 [shader("compute")]
