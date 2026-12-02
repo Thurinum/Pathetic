@@ -7,7 +7,7 @@ public readonly record struct RaycastRequest(Gpu.Ray Ray, bool Toggle);
 
 public readonly record struct RaycastResponse(RaycastRequest Request, Gpu.RaycastHit Hit)
 {
-    public bool IsHit() => Hit.T >= 1e29f;
+    public bool IsHit() => Hit.T < 1e29f;
 }
 
 public sealed class RaycastService(GpuReadback<Gpu.RaycastHit> readback)
