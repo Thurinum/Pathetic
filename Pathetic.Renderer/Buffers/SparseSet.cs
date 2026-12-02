@@ -10,13 +10,17 @@ public sealed class SparseSet<T>(StructuredBuffer<T> buffer) where T : unmanaged
     private object?[] _owners = new object?[InitialSize];
     private readonly Stack<int> _freeHandles = new();
 
-    public Handle Get(int denseIdx)
+    public bool TryGetHandle(int denseIdx, out Handle handle)
     {
         if (denseIdx < 0 || denseIdx >= buffer.Count)
-            return Handle.Invalid;
+        {
+            handle = Handle.Invalid;
+            return false;
+        }
 
         int hndlIdx = _denseIdxToHandleIdx[denseIdx];
-        return new Handle(hndlIdx, _versions[hndlIdx]);
+        handle = new Handle(hndlIdx, _versions[hndlIdx]);
+        return true;
     }
     
     public bool IsValid(Handle handle)

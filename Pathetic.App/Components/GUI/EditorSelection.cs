@@ -58,9 +58,14 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
 
         bool isSphere = hit.Primitive == Gpu.PrimitiveType.Sphere;
         bool isTriangle = hit.Primitive == Gpu.PrimitiveType.Triangle;
-        Handle handle = isSphere ? spheres.Get((int)hit.Index)
-            : isTriangle ? triangles.Get((int)hit.Index)
-            : planes.Get((int)hit.Index);
+        Handle handle;
+        bool found = isSphere ? spheres.TryGetHandle((int)hit.Index, out handle)
+            : isTriangle ? triangles.TryGetHandle((int)hit.Index, out handle)
+            : planes.TryGetHandle((int)hit.Index, out handle);
+
+        if (!found)
+            return;
+
         Component obj = (Component)(isSphere ? spheres.OwnerOf(handle)
             : isTriangle ? triangles.OwnerOf(handle)
             : planes.OwnerOf(handle))!;
