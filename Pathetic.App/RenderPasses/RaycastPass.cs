@@ -5,13 +5,13 @@ using Pathetic.Renderer.Resources;
 
 namespace Pathetic.App.RenderPasses;
 
-public sealed class RaycastPass(RaycastService service, GpuReadback<HitResult> readback) : RenderPass
+public sealed class RaycastPass(RaycastService service, GpuReadback<Gpu.RaycastHit> readback) : RenderPass
 {
     public override string ShaderModuleName => "Raycast";
 
     public override IReadOnlyList<IResourceSpec> Resources { get; } =
     [
-        UniformBufferSpec.Of<RaycastParams>(Gpu.Bindings.Raycast.RaycastParams)
+        UniformBufferSpec.Of<Gpu.RaycastParams>(Gpu.Bindings.Raycast.RaycastParams)
     ];
 
     protected override (uint x, uint y) DispatchSize(RenderContext ctx) => (1, 1);
@@ -22,7 +22,7 @@ public sealed class RaycastPass(RaycastService service, GpuReadback<HitResult> r
         service.Poll();
 
         Ray request = service.Request;
-        RaycastParams data = new()
+        Gpu.RaycastParams data = new()
         {
             Origin = request.Origin,
             Direction = request.Direction,

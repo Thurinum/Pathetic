@@ -1,16 +1,19 @@
 module EditorSelectionMask;
 
+import CPUType;
 import Primitives;
 import Camera;
 
+[CPUType("EditorSelectionMaskParams")]
 struct Params
 {
     uint Count;
 }
 
+[CPUType("SelectionEntry")]
 struct Selection
 {
-    uint Primitive;
+    PrimitiveType Primitive;
     uint Index;
 }
 

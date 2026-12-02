@@ -3,7 +3,7 @@ namespace Pathetic.Renderer.Bvh;
 #region CPU
 
 public readonly record struct BvhPrimitiveRef(
-    uint Type,
+    Gpu.PrimitiveType Type,
     uint Index,
     AxisAlignedBoundingBox Bounds);
 
@@ -42,7 +42,7 @@ public sealed class BvhNode
 
             primitiveRefs.AddRange(node.Primitives.Select(primitive => new Gpu.BvhPrimitiveRef
             {
-                Type = (Gpu.PrimitiveType)primitive.Type,
+                Type = primitive.Type,
                 Index = primitive.Index
             }));
         }

@@ -10,6 +10,7 @@ public enum SceneChange
     Content = 1 << 1,
     Allocation = 1 << 2,
     Parameters = 1 << 3,
+    All = Structure | Content | Allocation | Parameters,
 }
 
 [CPUType]

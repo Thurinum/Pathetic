@@ -31,6 +31,6 @@ internal sealed record TypeModel(string Name, int Size, IReadOnlyList<FieldModel
 
 internal sealed record FieldModel(string Name, int Offset, string CsType, string? EnumName);
 
-internal sealed record EnumModel(string Name, string UnderlyingType, bool IsFlags, IReadOnlyList<EnumCaseModel> Cases);
+internal sealed record EnumModel(string Name, string UnderlyingType, bool IsUnsigned, bool IsFlags, IReadOnlyList<EnumCaseModel> Cases);
 
 internal sealed record EnumCaseModel(string Name, long Value);

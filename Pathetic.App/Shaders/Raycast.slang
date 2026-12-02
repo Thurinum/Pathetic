@@ -1,25 +1,23 @@
 ﻿module Raycast;
 
+import CPUType;
 import Primitives;
 
-struct RayRequest
+[CPUType("RaycastParams")]
+struct Params
 {
     float3 Origin;
     float3 Direction;
-}
-
-struct Params
-{
-    RayRequest Request;
     uint PlaneCount;
     uint SphereCount;
     uint TriangleCount;
 }
 
+[CPUType("RaycastHit")]
 struct RaycastHit
 {
     float T;
-    uint Primitive;
+    PrimitiveType Primitive;
     uint Index;
     uint _Pad;
 }
@@ -34,21 +32,22 @@ RWStructuredBuffer<RaycastHit> raycastHits;
 [numthreads(1, 1, 1)]
 void main(uint3 dispatchThreadId : SV_DispatchThreadID)
 {
-    RayRequest ray = raycastParams.Request;
+    float3 origin = raycastParams.Origin;
+    float3 direction = raycastParams.Direction;
 
     RaycastHit best;
     best.T = 1e30;
-    best.Primitive = 1000;
+    best.Primitive = PrimitiveType.None;
     best.Index = 0;
     best._Pad = 0;
 
     for (uint i = 0; i < raycastParams.PlaneCount; ++i)
     {
-        HitResult hit = IntersectPlane(ray.Origin, ray.Direction, planes[i], 1e-4, best.T);
+        HitResult hit = IntersectPlane(origin, direction, planes[i], 1e-4, best.T);
         if (hit.IsHit())
         {
             best.T = hit.T;
-            best.Primitive = 0;
+            best.Primitive = PrimitiveType.Plane;
             best.Index = i;
         }
     }
@@ -56,22 +55,22 @@ void main(uint3 dispatchThreadId : SV_DispatchThreadID)
     for (uint i = 0; i < raycastParams.SphereCount; ++i)
     {
         Sphere sphere = spheres[i];
-        HitResult hit = IntersectSphere(ray.Origin, ray.Direction, sphere, 1e-4, best.T);
+        HitResult hit = IntersectSphere(origin, direction, sphere, 1e-4, best.T);
         if (hit.IsHit())
         {
             best.T = hit.T;
-            best.Primitive = 1;
+            best.Primitive = PrimitiveType.Sphere;
             best.Index = i;
         }
     }
 
     for (uint i = 0; i < raycastParams.TriangleCount; ++i)
     {
-        HitResult hit = IntersectTriangle(ray.Origin, ray.Direction, triangles[i], 1e-4, best.T);
+        HitResult hit = IntersectTriangle(origin, direction, triangles[i], 1e-4, best.T);
         if (hit.IsHit())
         {
             best.T = hit.T;
-            best.Primitive = 2;
+            best.Primitive = PrimitiveType.Triangle;
             best.Index = i;
         }
     }

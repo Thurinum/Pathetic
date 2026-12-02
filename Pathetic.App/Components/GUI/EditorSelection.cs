@@ -12,9 +12,9 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
     SparseSet<Gpu.Sphere> spheres,
     SparseSet<Gpu.Plane> planes,
     SparseSet<Gpu.Triangle> triangles,
-    SnapshotBuffer<SelectionEntry> selections) : Component
+    SnapshotBuffer<Gpu.SelectionEntry> selections) : Component
 {
-    private readonly Dictionary<Component, SelectionEntry> _selectionSet = [];
+    private readonly Dictionary<Component, Gpu.SelectionEntry> _selectionSet = [];
     private bool _isToggle = false;
     
     protected override void Setup()
@@ -38,17 +38,17 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
         ImGui.ListBox("Selections", ref _selectedItem, names, _selectionSet.Count);
     }
 
-    private void Select(HitResult hit)
+    private void Select(Gpu.RaycastHit hit)
     {
-        if (!hit.IsHit)
+        if (hit.T >= 1e29f)
         {
             _selectionSet.Clear();
             Upload();
             return;
         }
 
-        bool isSphere = hit.Primitive == 1;
-        bool isTriangle = hit.Primitive == 2;
+        bool isSphere = hit.Primitive == Gpu.PrimitiveType.Sphere;
+        bool isTriangle = hit.Primitive == Gpu.PrimitiveType.Triangle;
         Handle handle = isSphere ? spheres.Get((int)hit.Index)
             : isTriangle ? triangles.Get((int)hit.Index)
             : planes.Get((int)hit.Index);
@@ -69,7 +69,7 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
             _selectionSet.Clear();
         }
 
-        _selectionSet[obj] = new SelectionEntry
+        _selectionSet[obj] = new Gpu.SelectionEntry
         {
             Primitive = hit.Primitive,
             Index = hit.Index

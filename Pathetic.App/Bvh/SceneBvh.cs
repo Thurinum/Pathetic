@@ -11,10 +11,6 @@ public sealed partial class SceneBvh(
     StructuredBuffer<Gpu.Triangle> triangles,
     StructuredBuffer<Gpu.MeshTransform> meshTransforms)
 {
-    private const uint PlaneType = 0;
-    private const uint SphereType = 1;
-    private const uint TriangleType = 2;
-
     private uint _sphereRevision;
     private uint _planeRevision;
     private uint _triangleRevision;
@@ -67,7 +63,7 @@ public sealed partial class SceneBvh(
             Gpu.Sphere sphere = source[(int)i];
             Vector3 radius = new(sphere.Radius);
             references.Add(new BvhPrimitiveRef(
-                SphereType,
+                Gpu.PrimitiveType.Sphere,
                 i,
                 new AxisAlignedBoundingBox(sphere.Center - radius, sphere.Center + radius)));
         }
@@ -87,7 +83,7 @@ public sealed partial class SceneBvh(
             AxisAlignedBoundingBox bounds = AxisAlignedBoundingBox.Empty
                 .Include(p0).Include(p1).Include(p2).Include(p3);
 
-            references.Add(new BvhPrimitiveRef(PlaneType, i, bounds));
+            references.Add(new BvhPrimitiveRef(Gpu.PrimitiveType.Plane, i, bounds));
         }
     }
 
@@ -106,7 +102,7 @@ public sealed partial class SceneBvh(
             if (triangle.TransformId < transforms.Length)
                 bounds = TransformBounds(bounds, transforms[(int)triangle.TransformId]);
 
-            references.Add(new BvhPrimitiveRef(TriangleType, i, bounds));
+            references.Add(new BvhPrimitiveRef(Gpu.PrimitiveType.Triangle, i, bounds));
         }
     }
 

@@ -124,19 +124,13 @@ internal static class SlangReflectionMapper
         TypeReflection type = declaration.Type;
         ScalarType scalar = type.ElementType.ScalarType;
         string underlyingType = MapScalar(enumName, scalar);
+        bool isUnsigned = scalar is ScalarType.UInt8 or ScalarType.UInt16 or ScalarType.UInt32 or ScalarType.UInt64;
         List<EnumCaseModel> cases = [];
 
         foreach (VariableReflection field in type.Fields)
-        {
-            long value = field.GetDefaultValueInt();
+            cases.Add(new EnumCaseModel(field.Name, field.GetDefaultValueInt()));
 
-            if (scalar == ScalarType.UInt64 && value < 0)
-                throw new ShaderCompilerException($"Enum '{enumName}' case '{field.Name}' does not fit in a signed 64-bit integer, which is how Slang exposes enum values to reflection. Use a narrower underlying type.");
-
-            cases.Add(new EnumCaseModel(field.Name, value));
-        }
-
-        return new EnumModel(declaration.Name, underlyingType, HasFlagsAttribute(type), cases);
+        return new EnumModel(declaration.Name, underlyingType, isUnsigned, HasFlagsAttribute(type), cases);
     }
 
     private static bool HasFlagsAttribute(TypeReflection type)

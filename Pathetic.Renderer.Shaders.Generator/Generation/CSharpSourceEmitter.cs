@@ -102,7 +102,13 @@ internal static class CSharpSourceEmitter
             writer.Open("{");
 
             foreach (EnumCaseModel enumCase in enumModel.Cases)
-                writer.Line($"{CSharpNames.Escape(enumCase.Name)} = {enumCase.Value},");
+            {
+                string literal = enumModel.IsUnsigned && enumCase.Value < 0
+                    ? $"unchecked(({enumModel.UnderlyingType}){enumCase.Value})"
+                    : enumCase.Value.ToString(CultureInfo.InvariantCulture);
+
+                writer.Line($"{CSharpNames.Escape(enumCase.Name)} = {literal},");
+            }
 
             writer.Close("}");
         }
