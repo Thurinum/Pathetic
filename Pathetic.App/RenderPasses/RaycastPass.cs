@@ -35,7 +35,7 @@ public sealed class RaycastPass(RaycastService service, GpuReadback<Gpu.RaycastH
 
     protected override void PostExecute(RenderContext ctx, PassRenderState state)
     {
-        if (!service.AwaitingResult)
+        if (!service.AwaitingResult || readback.Pending)
             return;
 
         readback.RecordCopy(ctx.Cmd);

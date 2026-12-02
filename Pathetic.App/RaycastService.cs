@@ -26,8 +26,6 @@ public sealed class RaycastService(GpuReadback<Gpu.RaycastHit> readback)
 
     internal void Poll()
     {
-        readback.Wait();
-
         if (readback.TryRead(out Gpu.RaycastHit hit) && _inFlight is { } request)
         {
             _inFlight = null;

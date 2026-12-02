@@ -11,6 +11,7 @@ public sealed partial class RenderWindow(IOptions<RendererOptions> options, ILog
     private Sdl2Window? _window;
     private GraphicsDevice? _device;
     private CommandList? _cmd;
+    private Fence? _submitFence;
     private bool _disposed;
 
     public bool Exists => _window?.Exists ?? false;
@@ -74,8 +75,26 @@ public sealed partial class RenderWindow(IOptions<RendererOptions> options, ILog
     public void EndFrame()
     {
         CommandList.End();
-        Device.SubmitCommands(CommandList);
+
+        if (_submitFence is { } fence)
+        {
+            _submitFence = null;
+            Device.SubmitCommands(CommandList, fence);
+        }
+        else
+        {
+            Device.SubmitCommands(CommandList);
+        }
+
         Device.SwapBuffers(Device.MainSwapchain);
+    }
+
+    internal void SignalOnSubmit(Fence fence)
+    {
+        if (_submitFence is not null)
+            throw new InvalidOperationException("Only one readback fence can be signaled per frame.");
+
+        _submitFence = fence;
     }
 
     private void OnWindowResized()

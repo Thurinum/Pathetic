@@ -7,11 +7,15 @@ namespace Pathetic.Renderer.Buffers;
 public sealed class GpuReadback<T>(RenderWindow window) : IDisposable where T : unmanaged
 {
     private static readonly uint SizeInBytes = (uint)Unsafe.SizeOf<T>();
-    private DeviceBuffer? _staging;
-    private bool _pending;
+    private DeviceBuffer Staging => field ??= window.Device.ResourceFactory.CreateBuffer(new BufferDescription(SizeInBytes, BufferUsage.Staging));
+    private Fence Fence => field ??= window.Device.ResourceFactory.CreateFence(false);
     private bool _disposed;
-    
-    public DeviceBuffer Source { get => field ?? throw new InvalidOperationException($"{nameof(GpuReadback<>)} has no source buffer; call {nameof(Bind)} first."); private set; }
+    public bool Pending { get; private set; }
+    private DeviceBuffer Source
+    {
+        get => field ?? throw new InvalidOperationException($"{nameof(GpuReadback<>)} has no source buffer; call {nameof(Bind)} first.");
+        set;
+    }
 
     public void Bind(DeviceBuffer source)
     {
@@ -27,39 +31,30 @@ public sealed class GpuReadback<T>(RenderWindow window) : IDisposable where T : 
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        DeviceBuffer staging = EnsureStaging();
-        cmd.CopyBuffer(Source, 0, staging, 0, SizeInBytes);
-        _pending = true;
+        Fence.Reset();
+        cmd.CopyBuffer(Source, 0, Staging, 0, SizeInBytes);
+        window.SignalOnSubmit(Fence);
+        Pending = true;
     }
-    
-    public void Wait()
-    {
-        ObjectDisposedException.ThrowIf(_disposed, this);
 
-        if (!_pending)
-            return;
-
-        window.Device.WaitForIdle();
-    }
-    
     public bool TryRead(out T value)
     {
         value = default;
 
-        if (!_pending || _staging is null || _disposed)
+        if (!Pending || _disposed || !Fence.Signaled)
             return false;
 
         GraphicsDevice device = window.Device;
-        MappedResource mapped = device.Map(_staging, MapMode.Read);
+        MappedResource mapped = device.Map(Staging, MapMode.Read);
         try
         {
             value = Marshal.PtrToStructure<T>(mapped.Data);
-            _pending = false;
+            Pending = false;
             return true;
         }
         finally
         {
-            device.Unmap(_staging);
+            device.Unmap(Staging);
         }
     }
 
@@ -69,12 +64,7 @@ public sealed class GpuReadback<T>(RenderWindow window) : IDisposable where T : 
             return;
 
         _disposed = true;
-        _staging?.Dispose();
-        _staging = null;
-    }
-    
-    private DeviceBuffer EnsureStaging()
-    {
-        return _staging ??= window.Device.ResourceFactory.CreateBuffer(new BufferDescription(SizeInBytes, BufferUsage.Staging));
+        Fence.Dispose();
+        Staging.Dispose();
     }
 }
