@@ -42,7 +42,7 @@ public sealed class BvhNode
 
             primitiveRefs.AddRange(node.Primitives.Select(primitive => new Gpu.BvhPrimitiveRef
             {
-                Type = (int)primitive.Type,
+                Type = (Gpu.PrimitiveType)primitive.Type,
                 Index = primitive.Index
             }));
         }

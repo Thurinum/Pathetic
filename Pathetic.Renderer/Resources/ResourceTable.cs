@@ -103,7 +103,7 @@ internal sealed class ResourceTable : IResourceMetadata, IDisposable
         {
             FrameIndex = ctx.FrameIndex,
             DeltaTime = ctx.DeltaTime,
-            SceneRevision = (int)SceneRevision
+            SceneRevision = (Gpu.SceneChange)SceneRevision
         });
 
         return _reallocated;

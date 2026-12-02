@@ -29,19 +29,43 @@ internal static class SlangShaderCompiler
             modules.Add(SlangReflectionMapper.ReadModule(session, source, module, pipeline));
         }
 
-        EnsureUniqueCpuTypes(modules);
+        ValidateGpuDeclarations(modules);
 
         return new ShaderCompilationResult(modules, spirvByModule);
     }
 
-    private static void EnsureUniqueCpuTypes(IEnumerable<ModuleModel> modules)
+    private static void ValidateGpuDeclarations(IReadOnlyList<ModuleModel> modules)
     {
         HashSet<string> names = new(StringComparer.Ordinal);
+        HashSet<string> enumNames = new(StringComparer.Ordinal);
 
-        foreach (TypeModel type in modules.SelectMany(static module => module.Types))
+        foreach (ModuleModel module in modules)
         {
-            if (!names.Add(type.Name))
-                throw new ShaderCompilerException($"Two [CPUType] declarations emit '{type.Name}'; give one an explicit name with [CPUType(\"...\")].");
+            foreach (TypeModel type in module.Types)
+            {
+                if (!names.Add(type.Name))
+                    throw new ShaderCompilerException($"Two [CPUType] declarations emit '{type.Name}'; give one an explicit name with [CPUType(\"...\")].");
+            }
+
+            foreach (EnumModel enumModel in module.Enums)
+            {
+                if (!names.Add(enumModel.Name))
+                    throw new ShaderCompilerException($"Enum '{enumModel.Name}' collides with another generated GPU declaration; rename one of them.");
+
+                enumNames.Add(enumModel.Name);
+            }
+        }
+
+        foreach (ModuleModel module in modules)
+        {
+            foreach (TypeModel type in module.Types)
+            {
+                foreach (FieldModel field in type.Fields)
+                {
+                    if (field.EnumName is { } enumName && !enumNames.Contains(enumName))
+                        throw new ShaderCompilerException($"Field '{type.Name}.{field.Name}' uses enum '{enumName}', which is not declared at module scope; move it out of a namespace so C# can be generated for it.");
+                }
+            }
         }
     }
 
