@@ -14,7 +14,7 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
     SparseSet<Gpu.Triangle> triangles,
     SnapshotBuffer<Gpu.PrimitiveRef> selections) : Component
 {
-    private readonly Dictionary<Component, Selection> _selections = [];
+    private readonly HashSet<Selection> _selectionSet = [];
 
     protected override void Setup()
     {
@@ -42,15 +42,15 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
     private int _selectedItem = 0;
     protected override void GUI()
     {
-        string[] names = [.. _selections.Keys.Select(s => s.GetType().Name)];
-        ImGui.ListBox("Selections", ref _selectedItem, names, _selections.Count);
+        string[] names = [.. _selectionSet.Select(selection => selection.Set.OwnerOf(selection.Handle)?.GetType().Name ?? "Unknown")];
+        ImGui.ListBox("Selections", ref _selectedItem, names, names.Length);
     }
 
     private void Select(RaycastResponse response)
     {
         if (!response.IsHit())
         {
-            _selections.Clear();
+            _selectionSet.Clear();
             Upload();
             return;
         }
@@ -64,12 +64,14 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
             _ => planes
         };
 
-        if (!set.TryGetHandle((int)hit.Index, out Handle handle) || set.OwnerOf(handle) is not Component obj)
+        if (!set.TryGetHandle((int)hit.Index, out Handle handle))
             return;
+
+        Selection selection = new(set, handle, hit.Primitive);
 
         if (response.Request.Toggle)
         {
-            if (_selections.Remove(obj))
+            if (_selectionSet.Remove(selection))
             {
                 Upload();
                 return;
@@ -77,23 +79,23 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
         }
         else
         {
-            _selections.Clear();
+            _selectionSet.Clear();
         }
 
-        _selections[obj] = new Selection(set, handle, hit.Primitive);
+        _selectionSet.Add(selection);
         Upload();
     }
 
     private void Upload()
     {
-        List<Gpu.PrimitiveRef> entries = new(_selections.Count);
-        List<Component> stale = [];
+        List<Gpu.PrimitiveRef> entries = new(_selectionSet.Count);
+        List<Selection> stale = [];
 
-        foreach ((Component component, Selection selection) in _selections)
+        foreach (Selection selection in _selectionSet)
         {
-            if (component.IsDestroyed || !selection.Set.TryGetDenseIndex(selection.Handle, out int denseIdx))
+            if (!selection.Set.TryGetDenseIndex(selection.Handle, out int denseIdx))
             {
-                stale.Add(component);
+                stale.Add(selection);
                 continue;
             }
 
@@ -104,8 +106,8 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
             });
         }
 
-        foreach (Component component in stale)
-            _selections.Remove(component);
+        foreach (Selection selection in stale)
+            _selectionSet.Remove(selection);
 
         selections.Set(CollectionsMarshal.AsSpan(entries));
     }
