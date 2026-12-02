@@ -1,6 +1,6 @@
 ﻿namespace Pathetic.Renderer.Buffers;
 
-public sealed class SparseSet<T>(StructuredBuffer<T> buffer) where T : unmanaged, IEquatable<T>
+public sealed class SparseSet<T>(StructuredBuffer<T> buffer) : ISparseSet where T : unmanaged, IEquatable<T>
 {
     private const int InitialSize = 256;
 
@@ -20,6 +20,18 @@ public sealed class SparseSet<T>(StructuredBuffer<T> buffer) where T : unmanaged
 
         int hndlIdx = _denseIdxToHandleIdx[denseIdx];
         handle = new Handle(hndlIdx, _versions[hndlIdx]);
+        return true;
+    }
+
+    public bool TryGetDenseIndex(Handle handle, out int denseIdx)
+    {
+        if (!IsValid(handle))
+        {
+            denseIdx = -1;
+            return false;
+        }
+
+        denseIdx = _handleIdxToDenseIdx[handle.Index];
         return true;
     }
     

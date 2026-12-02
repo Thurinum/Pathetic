@@ -46,7 +46,7 @@ builder.Services.AddRenderer(graph => graph
     .Present(Gpu.Bindings.TemporalAccumulation.Color));
 
 builder.Services.AddSceneRendering();
-builder.Services.AddSnapshotBuffer<Gpu.SelectionEntry>(Gpu.Bindings.EditorSelectionMask.Selections);
+builder.Services.AddSnapshotBuffer<Gpu.PrimitiveRef>(Gpu.Bindings.EditorSelectionMask.Selections);
 builder.Services.AddWritableBuffer<Gpu.RaycastHit>(Gpu.Bindings.Raycast.RaycastHits);
 
 builder.Services.AddSceneGraph();

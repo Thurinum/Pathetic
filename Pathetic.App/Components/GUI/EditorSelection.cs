@@ -1,4 +1,5 @@
-﻿using ImGuiNET;
+﻿using System.Runtime.InteropServices;
+using ImGuiNET;
 using Pathetic.App.Components.Camera;
 using Pathetic.App.Input;
 using Pathetic.Renderer.Buffers;
@@ -11,9 +12,9 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
     SparseSet<Gpu.Sphere> spheres,
     SparseSet<Gpu.Plane> planes,
     SparseSet<Gpu.Triangle> triangles,
-    SnapshotBuffer<Gpu.SelectionEntry> selections) : Component
+    SnapshotBuffer<Gpu.PrimitiveRef> selections) : Component
 {
-    private readonly Dictionary<Component, Gpu.SelectionEntry> _selectionSet = [];
+    private readonly Dictionary<Component, Selection> _selections = [];
 
     protected override void Setup()
     {
@@ -41,37 +42,34 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
     private int _selectedItem = 0;
     protected override void GUI()
     {
-        string[] names = [.. _selectionSet.Keys.Select(s => s.GetType().Name)];
-        ImGui.ListBox("Selections", ref _selectedItem, names, _selectionSet.Count);
+        string[] names = [.. _selections.Keys.Select(s => s.GetType().Name)];
+        ImGui.ListBox("Selections", ref _selectedItem, names, _selections.Count);
     }
 
     private void Select(RaycastResponse response)
     {
-        Gpu.RaycastHit hit = response.Hit;
-
-        if (response.IsHit())
+        if (!response.IsHit())
         {
-            _selectionSet.Clear();
+            _selections.Clear();
             Upload();
             return;
         }
 
-        bool isSphere = hit.Primitive == Gpu.PrimitiveType.Sphere;
-        bool isTriangle = hit.Primitive == Gpu.PrimitiveType.Triangle;
-        bool found = isSphere ? spheres.TryGetHandle((int)hit.Index, out var handle)
-            : isTriangle ? triangles.TryGetHandle((int)hit.Index, out handle)
-            : planes.TryGetHandle((int)hit.Index, out handle);
+        Gpu.RaycastHit hit = response.Hit;
 
-        if (!found)
+        ISparseSet set = hit.Primitive switch
+        {
+            Gpu.PrimitiveType.Sphere => spheres,
+            Gpu.PrimitiveType.Triangle => triangles,
+            _ => planes
+        };
+
+        if (!set.TryGetHandle((int)hit.Index, out Handle handle) || set.OwnerOf(handle) is not Component obj)
             return;
-
-        Component obj = (Component)(isSphere ? spheres.OwnerOf(handle)
-            : isTriangle ? triangles.OwnerOf(handle)
-            : planes.OwnerOf(handle))!;
 
         if (response.Request.Toggle)
         {
-            if (_selectionSet.Remove(obj))
+            if (_selections.Remove(obj))
             {
                 Upload();
                 return;
@@ -79,16 +77,38 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
         }
         else
         {
-            _selectionSet.Clear();
+            _selections.Clear();
         }
 
-        _selectionSet[obj] = new Gpu.SelectionEntry
-        {
-            Primitive = hit.Primitive,
-            Index = hit.Index
-        };
+        _selections[obj] = new Selection(set, handle, hit.Primitive);
         Upload();
     }
 
-    private void Upload() => selections.Set([.. _selectionSet.Values]);
+    private void Upload()
+    {
+        List<Gpu.PrimitiveRef> entries = new(_selections.Count);
+        List<Component> stale = [];
+
+        foreach ((Component component, Selection selection) in _selections)
+        {
+            if (component.IsDestroyed || !selection.Set.TryGetDenseIndex(selection.Handle, out int denseIdx))
+            {
+                stale.Add(component);
+                continue;
+            }
+
+            entries.Add(new Gpu.PrimitiveRef
+            {
+                Primitive = selection.Primitive,
+                Index = (uint)denseIdx
+            });
+        }
+
+        foreach (Component component in stale)
+            _selections.Remove(component);
+
+        selections.Set(CollectionsMarshal.AsSpan(entries));
+    }
+
+    private readonly record struct Selection(ISparseSet Set, Handle Handle, Gpu.PrimitiveType Primitive);
 }

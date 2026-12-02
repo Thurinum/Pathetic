@@ -10,8 +10,8 @@ struct Params
     uint Count;
 }
 
-[CPUType("SelectionEntry")]
-struct Selection
+[CPUType]
+struct PrimitiveRef
 {
     PrimitiveType Primitive;
     uint Index;
@@ -20,7 +20,7 @@ struct Selection
 RWTexture2D<uint> selectionMask;
 ConstantBuffer<Params> params;
 ConstantBuffer<Camera> camera;
-StructuredBuffer<Selection> selections;
+StructuredBuffer<PrimitiveRef> selections;
 StructuredBuffer<Plane> planes;
 StructuredBuffer<Sphere> spheres;
 StructuredBuffer<Triangle> triangles;
@@ -45,7 +45,7 @@ void main(uint3 dispatchThreadId : SV_DispatchThreadID)
     float bestT = 1e30;
     for (uint i = 0; i < params.Count; ++i)
     {
-        Selection selection = selections[i];
+        PrimitiveRef selection = selections[i];
         HitResult hit = HitResult.Miss();
 
         if (selection.Primitive == PrimitiveType.Sphere)
