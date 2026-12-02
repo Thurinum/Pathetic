@@ -21,7 +21,7 @@ public sealed class RaycastPass(RaycastService service, GpuReadback<Gpu.RaycastH
         // Publish the previous frame's hit before arming this frame's copy.
         service.Poll();
 
-        Ray request = service.Request;
+        Gpu.Ray request = service.Request;
         Gpu.RaycastParams data = new()
         {
             Origin = request.Origin,

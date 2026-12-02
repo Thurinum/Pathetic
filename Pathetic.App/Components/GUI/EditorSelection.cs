@@ -1,7 +1,6 @@
 ﻿using ImGuiNET;
 using Pathetic.App.Components.Camera;
 using Pathetic.App.Input;
-using Pathetic.App.RenderPasses;
 using Pathetic.Renderer.Buffers;
 using Pathetic.Renderer.Utils;
 using Pathetic.SceneGraph.Components;
@@ -37,7 +36,7 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
     private void TrySelect(bool toggle)
     {
         _isToggle = toggle;
-        Ray ray = camera.ScreenToCamera(input.EditorViewport.MousePosition.Value.XY);
+        Gpu.Ray ray = camera.ScreenToCamera(input.EditorViewport.MousePosition.Value.XY);
         raycast.Raycast(ray);
     }
 

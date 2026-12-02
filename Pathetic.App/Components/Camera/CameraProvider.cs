@@ -1,6 +1,5 @@
 ﻿using System.Numerics;
 using NeoVeldrid;
-using Pathetic.App.RenderPasses;
 using Pathetic.Renderer;
 using Pathetic.Renderer.Graph;
 using Pathetic.Renderer.Resources;
@@ -20,17 +19,17 @@ public sealed class CameraProvider(RenderWindow window) : IResourceUploader
         SetDirty(SceneChange.Content);
     }
 
-    public Ray ScreenToCamera(Vector2 screenPosition01)
+    public Gpu.Ray ScreenToCamera(Vector2 screenPosition01)
     {
         if (_data.TanHalfFov <= 0f)
-            return new Ray(_data.Origin, -Vector3.UnitZ);
+            return new Gpu.Ray { Origin = _data.Origin, Direction = -Vector3.UnitZ };
 
         float aspect = window.Height > 0 ? window.Width / (float)window.Height : 1f;
         float viewPlaneX = (2f * screenPosition01.X - 1f) * aspect * _data.TanHalfFov;
         float viewPlaneY = (1f - 2f * screenPosition01.Y) * _data.TanHalfFov;
 
         Vector3 direction = _data.Forward + viewPlaneX * _data.Right + viewPlaneY * _data.Up;
-        return new Ray(_data.Origin, Vector3.Normalize(direction));
+        return new Gpu.Ray { Origin = _data.Origin, Direction = Vector3.Normalize(direction) };
     }
 
     public IReadOnlyList<IResourceSpec> Resources { get; } =
