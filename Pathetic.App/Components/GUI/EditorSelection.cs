@@ -14,8 +14,7 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
     SnapshotBuffer<Gpu.SelectionEntry> selections) : Component
 {
     private readonly Dictionary<Component, Gpu.SelectionEntry> _selectionSet = [];
-    private bool _isToggle = false;
-    
+
     protected override void Setup()
     {
         input.EditorViewport.Select.Triggered += OnSelect;
@@ -35,9 +34,8 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
 
     private void TrySelect(bool toggle)
     {
-        _isToggle = toggle;
         Gpu.Ray ray = camera.ScreenToCamera(input.EditorViewport.MousePosition.Value.XY);
-        raycast.Raycast(ray);
+        raycast.Raycast(new RaycastRequest(ray, toggle));
     }
 
     private int _selectedItem = 0;
@@ -47,9 +45,11 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
         ImGui.ListBox("Selections", ref _selectedItem, names, _selectionSet.Count);
     }
 
-    private void Select(Gpu.RaycastHit hit)
+    private void Select(RaycastResponse response)
     {
-        if (hit.T >= 1e29f)
+        Gpu.RaycastHit hit = response.Hit;
+
+        if (response.IsHit())
         {
             _selectionSet.Clear();
             Upload();
@@ -58,8 +58,7 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
 
         bool isSphere = hit.Primitive == Gpu.PrimitiveType.Sphere;
         bool isTriangle = hit.Primitive == Gpu.PrimitiveType.Triangle;
-        Handle handle;
-        bool found = isSphere ? spheres.TryGetHandle((int)hit.Index, out handle)
+        bool found = isSphere ? spheres.TryGetHandle((int)hit.Index, out var handle)
             : isTriangle ? triangles.TryGetHandle((int)hit.Index, out handle)
             : planes.TryGetHandle((int)hit.Index, out handle);
 
@@ -70,7 +69,7 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
             : isTriangle ? triangles.OwnerOf(handle)
             : planes.OwnerOf(handle))!;
 
-        if (_isToggle)
+        if (response.Request.Toggle)
         {
             if (_selectionSet.Remove(obj))
             {

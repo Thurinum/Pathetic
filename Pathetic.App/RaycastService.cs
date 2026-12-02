@@ -3,30 +3,41 @@ using Pathetic.Renderer.Buffers;
 
 namespace Pathetic.App;
 
+public readonly record struct RaycastRequest(Gpu.Ray Ray, bool Toggle);
+
+public readonly record struct RaycastResponse(RaycastRequest Request, Gpu.RaycastHit Hit)
+{
+    public bool IsHit() => Hit.T >= 1e29f;
+}
+
 public sealed class RaycastService(GpuReadback<Gpu.RaycastHit> readback)
 {
-    private Gpu.Ray _request = new() { Origin = Vector3.Zero, Direction = -Vector3.UnitZ };
-    
-    internal Gpu.Ray Request => _request;
-    internal bool AwaitingResult { get; private set; }
-    
-    public event Action<Gpu.RaycastHit>? ResultReceived;
+    private static readonly Gpu.Ray IdleRay = new() { Origin = Vector3.Zero, Direction = -Vector3.UnitZ };
 
-    public void Raycast(Gpu.Ray ray)
-    {
-        _request.Origin = ray.Origin;
-        _request.Direction = ray.Direction;
-        AwaitingResult = true;
-    }
-    
+    private RaycastRequest? _queued;
+    private RaycastRequest? _inFlight;
+
+    internal Gpu.Ray Request => (_inFlight ?? _queued)?.Ray ?? IdleRay;
+    internal bool AwaitingResult => _inFlight is not null;
+
+    public event Action<RaycastResponse>? ResultReceived;
+
+    public void Raycast(RaycastRequest request) => _queued = request;
+
     internal void Poll()
     {
         readback.Wait();
 
-        if (!readback.TryRead(out Gpu.RaycastHit hit))
-            return;
+        if (readback.TryRead(out Gpu.RaycastHit hit) && _inFlight is { } request)
+        {
+            _inFlight = null;
+            ResultReceived?.Invoke(new RaycastResponse(request, hit));
+        }
 
-        AwaitingResult = false;
-        ResultReceived?.Invoke(hit);
+        if (_inFlight is null)
+        {
+            _inFlight = _queued;
+            _queued = null;
+        }
     }
 }
