@@ -24,16 +24,13 @@ public sealed class SnapshotBuffer<T>(string name, uint capacity = 256) : IStruc
     public void SetDirty(SceneChange changes) => DirtyChanges |= changes;
     public void ClearDirty() => DirtyChanges = SceneChange.None;
 
-    public void Set(IReadOnlyList<T> values)
+    public void Set(ReadOnlySpan<T> values)
     {
-        EnsureCapacity(values.Count);
+        EnsureCapacity(values.Length);
 
-        for (int i = 0; i < values.Count; i++)
-        {
-            _values[i] = values[i];
-        }
+        values.CopyTo(_values);
 
-        _count = values.Count;
+        _count = values.Length;
         DirtyChanges |= SceneChange.Structure | SceneChange.Content;
     }
 
