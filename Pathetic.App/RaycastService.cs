@@ -14,15 +14,18 @@ public sealed class RaycastService(GpuReadback<Gpu.RaycastHit> readback)
 {
     private static readonly Gpu.Ray IdleRay = new() { Origin = Vector3.Zero, Direction = -Vector3.UnitZ };
 
-    private RaycastRequest? _queued;
+    private readonly Queue<RaycastRequest> _queued = new();
     private RaycastRequest? _inFlight;
 
-    internal Gpu.Ray Request => (_inFlight ?? _queued)?.Ray ?? IdleRay;
+    internal Gpu.Ray Request => _inFlight is { } inFlight 
+        ? inFlight.Ray 
+        : _queued.Count > 0 ? _queued.Peek().Ray : IdleRay;
+
     internal bool AwaitingResult => _inFlight is not null;
 
     public event Action<RaycastResponse>? ResultReceived;
 
-    public void Raycast(RaycastRequest request) => _queued = request;
+    public void Raycast(RaycastRequest request) => _queued.Enqueue(request);
 
     internal void Poll()
     {
@@ -32,10 +35,7 @@ public sealed class RaycastService(GpuReadback<Gpu.RaycastHit> readback)
             ResultReceived?.Invoke(new RaycastResponse(request, hit));
         }
 
-        if (_inFlight is null)
-        {
-            _inFlight = _queued;
-            _queued = null;
-        }
+        if (_inFlight is null && _queued.TryDequeue(out RaycastRequest next))
+            _inFlight = next;
     }
 }
