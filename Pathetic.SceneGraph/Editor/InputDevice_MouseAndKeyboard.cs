@@ -10,9 +10,7 @@ namespace Pathetic.SceneGraph.Editor;
 /// Mouse and keyboard device fed by the SDL2 event stream of <see cref="RenderWindow"/>.
 /// Keyboard and mouse buttons arrive as edges, so they are latched into held-state sets;
 /// the device publishes those levels as values, and the actions derive active/edge state
-/// from consecutive samples. Presses are also latched until the next update so a press and
-/// release that both arrive between two frames still produces a rising edge. Mouse motion
-/// and wheel are per-frame deltas.
+/// from consecutive samples. Mouse motion and wheel are per-frame deltas.
 /// </summary>
 public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
 {
@@ -21,8 +19,8 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
     private readonly Dictionary<MouseButton, InputValue<bool>> _buttons = [];
     private readonly HashSet<Key> _keysDown = [];
     private readonly HashSet<MouseButton> _buttonsDown = [];
-    private readonly HashSet<Key> _keysPressedSinceLastUpdate = [];
-    private readonly HashSet<MouseButton> _buttonsPressedSinceLastUpdate = [];
+    private readonly HashSet<Key> _keysPressedSinceUpdate = [];
+    private readonly HashSet<MouseButton> _buttonsPressedSinceUpdate = [];
 
     private readonly InputValue<Vector2> _mousePosition01 = new();
 
@@ -82,16 +80,15 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
     {
         Attach();
 
-        // Publish presses seen since the previous update even if the release arrived in the
-        // same batch of events. Otherwise a click shorter than one frame is never sampled.
         foreach ((Key key, InputValue<bool> value) in _keys)
-            value.Value = _keysDown.Contains(key) || _keysPressedSinceLastUpdate.Contains(key);
+            value.Value = _keysDown.Contains(key) || _keysPressedSinceUpdate.Contains(key);
+
+        _keysPressedSinceUpdate.Clear();
 
         foreach ((MouseButton button, InputValue<bool> value) in _buttons)
-            value.Value = _buttonsDown.Contains(button) || _buttonsPressedSinceLastUpdate.Contains(button);
+            value.Value = _buttonsDown.Contains(button) || _buttonsPressedSinceUpdate.Contains(button);
 
-        _keysPressedSinceLastUpdate.Clear();
-        _buttonsPressedSinceLastUpdate.Clear();
+        _buttonsPressedSinceUpdate.Clear();
 
         if (_window is not null)
         {
@@ -132,7 +129,7 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
     private void OnKeyDown(KeyEvent e)
     {
         _keysDown.Add(e.Key);
-        _keysPressedSinceLastUpdate.Add(e.Key);
+        _keysPressedSinceUpdate.Add(e.Key);
     }
 
     private void OnKeyUp(KeyEvent e) => _keysDown.Remove(e.Key);
@@ -140,7 +137,7 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
     private void OnMouseDown(MouseEvent e)
     {
         _buttonsDown.Add(e.MouseButton);
-        _buttonsPressedSinceLastUpdate.Add(e.MouseButton);
+        _buttonsPressedSinceUpdate.Add(e.MouseButton);
     }
 
     private void OnMouseUp(MouseEvent e) => _buttonsDown.Remove(e.MouseButton);
@@ -152,8 +149,8 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
         // or a key released while unfocused stays pressed forever.
         _keysDown.Clear();
         _buttonsDown.Clear();
-        _keysPressedSinceLastUpdate.Clear();
-        _buttonsPressedSinceLastUpdate.Clear();
+        _keysPressedSinceUpdate.Clear();
+        _buttonsPressedSinceUpdate.Clear();
     }
 
     private InputValue<T> Register<T>(string name, InputValue<T> value) where T : struct
