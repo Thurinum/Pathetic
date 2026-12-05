@@ -1,5 +1,4 @@
 using Pathetic.App.Components.GUI;
-using Pathetic.SceneGraph;
 using Pathetic.SceneGraph.Scenes;
 
 namespace Pathetic.App;
@@ -14,9 +13,12 @@ public sealed class App(
 
         sceneManager.CreateObject(scene, "fpsCounter")
             .AddComponent<FPSCounter>();
-
-        sceneManager.CreateObject(scene, "youssefAimePasTemporalAccumFix")
+        
+        sceneManager.CreateObject(scene, "renderSettings")
             .AddComponent<RenderSettingsComponent>();
+        
+        sceneManager.CreateObject(scene, "editor")
+            .AddComponent<EditorSelection>();
 
         sceneManager.CreateObject(scene, nameof(SceneSelector))
             .AddComponent<SceneSelector>();

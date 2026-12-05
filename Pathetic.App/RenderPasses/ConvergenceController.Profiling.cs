@@ -7,7 +7,7 @@ public sealed partial class ConvergenceController
     internal uint SamplesPerPixel => _plan.SamplesPerPixel;
 
     [ProfileTag("convergence.frames")]
-    internal uint FramesSinceReset => _framesSinceReset;
+    internal uint FramesSinceReset { get; private set; }
 
     [ProfileTag("convergence.max_frames")]
     internal uint MaxFrames => _plan.MaxFrames;

@@ -16,7 +16,7 @@ public class RenderSettingsComponent(
     [
         (Tonemapper.None, "None"),
         (Tonemapper.Reinhard, "Reinhard"),
-        (Tonemapper.Agx, "AgX"),
+        (Tonemapper.AGX, "AgX"),
     ];
 
     private static readonly string[] TonemapperLabels = Tonemappers.Select(t => t.Label).ToArray();

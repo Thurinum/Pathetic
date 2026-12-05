@@ -25,7 +25,7 @@ public sealed class TemporalAccumulationPass(
         ctx.Cmd.UpdateBuffer(buffer, 0, new Gpu.TemporalAccumulationParams
         {
             Reset = plan.ResetAccumulation ? 1u : 0u,
-            Tonemapper = (uint)tonemapping.Value.Tonemapper,
+            Tonemapper = tonemapping.Value.Tonemapper,
             Exposure = tonemapping.Value.Exposure,
             MaxFrames = plan.MaxFrames
         });

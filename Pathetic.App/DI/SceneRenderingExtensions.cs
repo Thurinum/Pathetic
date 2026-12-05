@@ -4,7 +4,6 @@ using Pathetic.App.Bvh;
 using Pathetic.App.Components;
 using Pathetic.App.Components.Camera;
 using Pathetic.App.MeshTransforms;
-using Pathetic.Renderer.Bvh;
 using Pathetic.Renderer.DI;
 using Pathetic.Renderer.Resources;
 

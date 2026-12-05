@@ -4,7 +4,6 @@ using NeoVeldrid;
 using Pathetic.App.Assets;
 using Pathetic.App.Components;
 using Pathetic.App.Components.Camera;
-using Pathetic.SceneGraph;
 using Pathetic.SceneGraph.Scenes;
 
 namespace Pathetic.App.Scenes;

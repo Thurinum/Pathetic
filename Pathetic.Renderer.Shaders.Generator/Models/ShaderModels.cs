@@ -14,7 +14,8 @@ internal sealed record ModuleModel(
     string ModuleName,
     PipelineModel? Pipeline,
     IReadOnlyList<ResourceBinding> Bindings,
-    IReadOnlyList<TypeModel> Types);
+    IReadOnlyList<TypeModel> Types,
+    IReadOnlyList<EnumModel> Enums);
 
 internal sealed record PipelineModel(
     ThreadGroupSize ThreadGroupSize,
@@ -28,4 +29,8 @@ internal sealed record PipelineParameter(string Name, BindingKind Kind, uint Slo
 
 internal sealed record TypeModel(string Name, int Size, IReadOnlyList<FieldModel> Fields);
 
-internal sealed record FieldModel(string Name, int Offset, string CsType);
+internal sealed record FieldModel(string Name, int Offset, string CsType, string? EnumName);
+
+internal sealed record EnumModel(string Name, string UnderlyingType, bool IsUnsigned, bool IsFlags, IReadOnlyList<EnumCaseModel> Cases);
+
+internal sealed record EnumCaseModel(string Name, long Value);

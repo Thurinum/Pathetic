@@ -12,25 +12,25 @@ public sealed partial class SceneBvh
     private const float IntersectionCost = 1f;
 
     [ProfileTag("bvh.nodes")]
-    internal int NodeCount => _nodes.Length;
+    internal int NodeCount => Nodes.Length;
 
     [ProfileTag("bvh.node_bytes")]
-    internal int NodeBytes => MemoryMarshal.AsBytes(_nodes.AsSpan()).Length;
+    internal int NodeBytes => MemoryMarshal.AsBytes(Nodes.AsSpan()).Length;
 
     [ProfileTag("bvh.primitive_refs")]
-    internal int PrimitiveRefCount => _primitiveRefs.Length;
+    internal int PrimitiveRefCount => PrimitiveRefs.Length;
 
     [ProfileTag("bvh.depth")]
-    internal int Depth => _nodes.Length == 0 ? 0 : DepthOf(RootIndex);
+    internal int Depth => Nodes.Length == 0 ? 0 : DepthOf(RootIndex);
 
     [ProfileTag("bvh.leaves")]
-    internal int LeafCount => _nodes.Count(IsLeaf);
+    internal int LeafCount => Nodes.Count(IsLeaf);
 
     [ProfileTag("bvh.avg_leaf_size")]
-    internal float AverageLeafSize => LeafCount == 0 ? 0 : MathF.Round((float)_primitiveRefs.Length / LeafCount, QualityDecimals);
+    internal float AverageLeafSize => LeafCount == 0 ? 0 : MathF.Round((float)PrimitiveRefs.Length / LeafCount, QualityDecimals);
 
     [ProfileTag("bvh.sah_cost")]
-    internal float SahCost => _nodes.Length == 0 ? 0 : MathF.Round(_nodes.Sum(NodeCost) / SurfaceArea(_nodes[RootIndex]), QualityDecimals);
+    internal float SahCost => Nodes.Length == 0 ? 0 : MathF.Round(Nodes.Sum(NodeCost) / SurfaceArea(Nodes[RootIndex]), QualityDecimals);
 
     private static bool IsLeaf(Gpu.BvhNode node) => node.PrimitiveCount > 0;
 
@@ -41,7 +41,7 @@ public sealed partial class SceneBvh
 
     private int DepthOf(int nodeIndex)
     {
-        Gpu.BvhNode node = _nodes[nodeIndex];
+        Gpu.BvhNode node = Nodes[nodeIndex];
         return IsLeaf(node) ? 1 : 1 + Math.Max(DepthOf((int)node.Left), DepthOf((int)node.Right));
     }
 }

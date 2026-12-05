@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Options;
-using Pathetic.Renderer.Resources;
 
 namespace Pathetic.App.RenderPasses;
 
@@ -15,7 +14,6 @@ public sealed partial class ConvergenceController(
     RenderDebugSettings debug)
 {
     private uint? _lastFrameIndex;
-    private uint _framesSinceReset;
     private bool _runPathTracer = true;
     private bool _wasMoving;
     private bool _wasTaaEnabled = true;
@@ -34,7 +32,7 @@ public sealed partial class ConvergenceController(
         bool firstFrame = _lastFrameIndex is null;
         _lastFrameIndex = frameIndex;
 
-        var taa = temporalAccumulation.Value;
+        TemporalAccumulationOptions taa = temporalAccumulation.Value;
         bool taaEnabled = taa.Enabled;
         bool isMoving = sceneRevision != SceneChange.None;
 
@@ -47,15 +45,15 @@ public sealed partial class ConvergenceController(
 
         if (resetAccumulation)
         {
-            _framesSinceReset = 0;
+            FramesSinceReset = 0;
             _runPathTracer = true;
         }
         else
         {
-            if (_runPathTracer && _framesSinceReset < uint.MaxValue)
-                _framesSinceReset++;
+            if (_runPathTracer && FramesSinceReset < uint.MaxValue)
+                FramesSinceReset++;
 
-            _runPathTracer = maxFrames == 0 || _framesSinceReset < maxFrames;
+            _runPathTracer = maxFrames == 0 || FramesSinceReset < maxFrames;
         }
 
         uint samplesPerPixel = isMoving

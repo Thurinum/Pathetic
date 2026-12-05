@@ -6,6 +6,7 @@
 
     <ItemGroup>
       <Using Include="Pathetic.Renderer.Shaders.Gpu" Alias="Gpu" />
+      <Using Include="Pathetic.Renderer.Shaders.Gpu.SceneChange" Alias="SceneChange" />
     </ItemGroup>
 
     <ItemGroup>

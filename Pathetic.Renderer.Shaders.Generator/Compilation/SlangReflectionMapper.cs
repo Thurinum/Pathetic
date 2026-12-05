@@ -1,4 +1,5 @@
 using Pathetic.Renderer.Shaders.Generator.Diagnostics;
+using Pathetic.Renderer.Shaders.Generator.Generation;
 using Pathetic.Renderer.Shaders.Generator.Models;
 using Prowl.Slang;
 using Attribute = Prowl.Slang.Attribute;
@@ -8,6 +9,7 @@ namespace Pathetic.Renderer.Shaders.Generator.Compilation;
 internal static class SlangReflectionMapper
 {
     private const string CpuTypeAttributeName = "CPUType";
+    private const DeclKind SlangEnumDeclKind = (DeclKind)7;
     private const TypeKind SlangEnumKind = (TypeKind)20;
 
     private static readonly Dictionary<ScalarType, string> ScalarTypes = new()
@@ -36,6 +38,7 @@ internal static class SlangReflectionMapper
     {
         List<ResourceBinding> bindings = [];
         List<TypeModel> types = [];
+        List<EnumModel> enums = [];
 
         foreach (DeclReflection declaration in module.GetModuleReflection().Children)
         {
@@ -43,6 +46,11 @@ internal static class SlangReflectionMapper
             {
                 if (ReadCpuType(session, source, declaration) is { } type)
                     types.Add(type);
+            }
+            else if (declaration.Kind == SlangEnumDeclKind)
+            {
+                if (ReadEnum(source, declaration) is { } enumModel)
+                    enums.Add(enumModel);
             }
             else if (declaration.Kind == DeclKind.Variable)
             {
@@ -53,7 +61,7 @@ internal static class SlangReflectionMapper
             }
         }
 
-        return new ModuleModel(source.ModuleName, pipeline, bindings, types);
+        return new ModuleModel(source.ModuleName, pipeline, bindings, types, enums);
     }
 
     public static PipelineModel ReadPipeline(ShaderReflection program)
@@ -99,13 +107,42 @@ internal static class SlangReflectionMapper
             end = Math.Max(end, offset + (int)fieldTypeLayout.GetSize());
             alignment = Math.Max(alignment, fieldTypeLayout.GetAlignment(ParameterCategory.Uniform));
 
-            fields.Add(new FieldModel(
-                fieldLayout.Name,
-                offset,
-                MapFieldType($"{source.ModuleName}.{declaration.Name}.{fieldLayout.Name}", fieldLayout)));
+            (string csType, string? enumName) = MapFieldType($"{source.ModuleName}.{declaration.Name}.{fieldLayout.Name}", fieldLayout);
+
+            fields.Add(new FieldModel(fieldLayout.Name, offset, csType, enumName));
         }
 
         return new TypeModel(cpuTypeName, (end + alignment - 1) / alignment * alignment, fields);
+    }
+
+    private static EnumModel? ReadEnum(ShaderSource source, DeclReflection declaration)
+    {
+        if (string.IsNullOrWhiteSpace(declaration.Name))
+            return null;
+
+        string enumName = $"{source.ModuleName}.{declaration.Name}";
+        TypeReflection type = declaration.Type;
+        ScalarType scalar = type.ElementType.ScalarType;
+        string underlyingType = MapScalar(enumName, scalar);
+        bool isUnsigned = scalar is ScalarType.UInt8 or ScalarType.UInt16 or ScalarType.UInt32 or ScalarType.UInt64;
+        List<EnumCaseModel> cases = [];
+
+        foreach (VariableReflection field in type.Fields)
+            cases.Add(new EnumCaseModel(field.Name, field.GetDefaultValueInt()));
+
+        return new EnumModel(declaration.Name, underlyingType, isUnsigned, HasFlagsAttribute(type), cases);
+    }
+
+    private static bool HasFlagsAttribute(TypeReflection type)
+    {
+        try
+        {
+            return !string.IsNullOrWhiteSpace(type.FindAttributeByName("Flags").Name);
+        }
+        catch (ArgumentNullException)
+        {
+            return false;
+        }
     }
 
     private static string? ReadCpuTypeName(TypeReflection type)
@@ -122,18 +159,26 @@ internal static class SlangReflectionMapper
         return null;
     }
 
-    private static string MapFieldType(string field, VariableLayoutReflection fieldLayout)
+    private static (string CsType, string? EnumName) MapFieldType(string field, VariableLayoutReflection fieldLayout)
     {
         TypeReflection type = fieldLayout.Variable.Type;
         TypeLayoutReflection layout = fieldLayout.TypeLayout;
 
         return type.Kind switch
         {
-            TypeKind.Scalar => MapScalar(field, layout.ScalarType),
-            TypeKind.Vector => MapVector(field, layout),
-            SlangEnumKind => MapScalar(field, layout.ScalarType),
+            TypeKind.Scalar => (MapScalar(field, layout.ScalarType), null),
+            TypeKind.Vector => (MapVector(field, layout), null),
+            SlangEnumKind => (MapEnum(field, type), type.Name),
             _ => throw new ShaderCompilerException($"Field '{field}' uses unsupported Slang type '{type.Name}' (kind {type.Kind})."),
         };
+    }
+
+    private static string MapEnum(string field, TypeReflection type)
+    {
+        if (string.IsNullOrWhiteSpace(type.Name))
+            throw new ShaderCompilerException($"Field '{field}' uses an unnamed enum type, which cannot be generated.");
+
+        return $"global::{CSharpNames.GpuNamespace}.{CSharpNames.Escape(type.Name)}";
     }
 
     private static string MapScalar(string field, ScalarType scalar) =>

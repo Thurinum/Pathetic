@@ -1,5 +1,4 @@
 using System.Globalization;
-using Microsoft.CodeAnalysis.CSharp;
 using Pathetic.Renderer.Shaders.Generator.Diagnostics;
 using Pathetic.Renderer.Shaders.Generator.Models;
 
@@ -7,7 +6,7 @@ namespace Pathetic.Renderer.Shaders.Generator.Generation;
 
 internal static class CSharpSourceEmitter
 {
-    private const string TargetNamespace = "Pathetic.Renderer.Shaders.Gpu";
+    private const string TargetNamespace = CSharpNames.GpuNamespace;
 
     public static GeneratedSources Emit(IReadOnlyList<ModuleModel> modules)
     {
@@ -25,7 +24,7 @@ internal static class CSharpSourceEmitter
 
         WriteHeader(writer, module);
         WriteBindings(writer, module);
-        WriteGpuTypes(writer, module);
+        WriteGpuDeclarations(writer, module);
 
         return writer.ToString();
     }
@@ -52,7 +51,7 @@ internal static class CSharpSourceEmitter
         if (module.Pipeline is null && bindings.Count == 0)
             return;
 
-        string className = Escape(module.ModuleName);
+        string className = CSharpNames.Escape(module.ModuleName);
 
         writer.Line($"namespace {TargetNamespace}.Bindings");
         writer.Open("{");
@@ -84,24 +83,46 @@ internal static class CSharpSourceEmitter
         writer.Line();
     }
 
-    private static void WriteGpuTypes(CodeWriter writer, ModuleModel module)
+    private static void WriteGpuDeclarations(CodeWriter writer, ModuleModel module)
     {
-        if (module.Types.Count == 0)
+        if (module.Types.Count == 0 && module.Enums.Count == 0)
             return;
 
         writer.Line($"namespace {TargetNamespace}");
         writer.Open("{");
 
+        foreach (EnumModel enumModel in module.Enums)
+        {
+            writer.Line();
+
+            if (enumModel.IsFlags)
+                writer.Line("[System.Flags]");
+
+            writer.Line($"public enum {CSharpNames.Escape(enumModel.Name)} : {enumModel.UnderlyingType}");
+            writer.Open("{");
+
+            foreach (EnumCaseModel enumCase in enumModel.Cases)
+            {
+                string literal = enumModel.IsUnsigned && enumCase.Value < 0
+                    ? $"unchecked(({enumModel.UnderlyingType}){enumCase.Value})"
+                    : enumCase.Value.ToString(CultureInfo.InvariantCulture);
+
+                writer.Line($"{CSharpNames.Escape(enumCase.Name)} = {literal},");
+            }
+
+            writer.Close("}");
+        }
+
         foreach (TypeModel type in module.Types)
         {
             writer.Line();
             writer.Line($"[StructLayout(LayoutKind.Explicit, Size = {type.Size})]");
-            writer.Line($"public record struct {Escape(type.Name)}");
+            writer.Line($"public record struct {CSharpNames.Escape(type.Name)}");
             writer.Open("{");
             writer.Line($"public const int SizeInBytes = {type.Size};");
 
             foreach (FieldModel field in type.Fields)
-                writer.Line($"[FieldOffset({field.Offset})] public {field.CsType} {Escape(field.Name)};");
+                writer.Line($"[FieldOffset({field.Offset})] public {field.CsType} {CSharpNames.Escape(field.Name)};");
 
             writer.Close("}");
         }
@@ -178,15 +199,8 @@ internal static class CSharpSourceEmitter
         string trimmed = name.TrimStart('_');
 
         if (trimmed.Length == 0)
-            return Escape(name);
+            return CSharpNames.Escape(name);
 
         return string.Concat(trimmed[..1].ToUpper(CultureInfo.InvariantCulture), trimmed.AsSpan(1));
-    }
-
-    private static string Escape(string name)
-    {
-        bool isLanguageKeyword = SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None;
-        bool isContextualKeyword = SyntaxFacts.GetContextualKeywordKind(name) != SyntaxKind.None;
-        return isLanguageKeyword || isContextualKeyword ? "@" + name : name;
     }
 }

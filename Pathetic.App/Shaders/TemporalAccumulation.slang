@@ -7,7 +7,7 @@ import Tonemapping.Tonemap;
 struct Params 
 { 
     uint Reset; 
-    uint Tonemapper;
+    Tonemapper Tonemapper;
     float Exposure;
     uint MaxFrames;
 }
@@ -38,6 +38,6 @@ void main(uint3 dispatchThreadId : SV_DispatchThreadID)
     
     float3 hdr = accum.rgb / max(accum.a, 1.0);
     hdr *= exp2(params.Exposure);
-    float3 ldr = Tonemap(hdr, (Tonemapper)params.Tonemapper);
+    float3 ldr = Tonemap(hdr, params.Tonemapper);
     color[pixel] = float4(LinearToSRGB(ldr), 1.0);
 }
