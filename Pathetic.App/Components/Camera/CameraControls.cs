@@ -57,7 +57,6 @@ public class CameraControls(InputActions inputActions) : Component
 
     protected override void GUI()
     {
-        ImGui.SetNextWindowSize(new(500, 0), ImGuiCond.Always);
         ImGui.Begin("Camera");
         
         Vector3 target = Target;

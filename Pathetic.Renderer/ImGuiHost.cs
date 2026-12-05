@@ -1,4 +1,5 @@
-﻿using NeoVeldrid;
+﻿using ImGuiNET;
+using NeoVeldrid;
 
 namespace Pathetic.Renderer;
 
@@ -15,7 +16,11 @@ public sealed class ImGuiHost(RenderWindow window) : IDisposable
             device,
             device.MainSwapchain.Framebuffer.OutputDescription,
             window.Width,
-            window.Height);
+            window.Height,
+            autoInit: false);
+
+        ImGui.GetIO().ConfigFlags |= ImGuiConfigFlags.DockingEnable;
+        _imgui.Initialize();
 
         window.Resized += OnWindowResized;
     }
@@ -23,6 +28,7 @@ public sealed class ImGuiHost(RenderWindow window) : IDisposable
     public void Begin(float deltaTime, InputSnapshot input)
     {
         _imgui!.Update(deltaTime, input);
+        ImGui.DockSpaceOverViewport(dockspace_id: 0, ImGui.GetMainViewport(), ImGuiDockNodeFlags.PassthruCentralNode | ImGuiDockNodeFlags.NoDockingOverCentralNode);
     }
 
     [Profile]
