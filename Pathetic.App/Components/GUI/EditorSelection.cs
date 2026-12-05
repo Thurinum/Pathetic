@@ -19,19 +19,16 @@ public class EditorSelection(InputActions input, RaycastService raycast, CameraP
     protected override void Setup()
     {
         input.EditorViewport.Select.Triggered += OnSelect;
-        input.EditorViewport.ToggleSelect.Triggered += OnToggleSelect;
         raycast.ResultReceived += Select;
     }
 
     protected override void Cleanup()
     {
         input.EditorViewport.Select.Triggered -= OnSelect;
-        input.EditorViewport.ToggleSelect.Triggered -= OnToggleSelect;
         raycast.ResultReceived -= Select;
     }
 
-    private void OnSelect() => TrySelect(toggle: false);
-    private void OnToggleSelect() => TrySelect(toggle: true);
+    private void OnSelect() => TrySelect(toggle: input.EditorViewport.Shift.Value);
 
     private void TrySelect(bool toggle)
     {

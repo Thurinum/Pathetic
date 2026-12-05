@@ -101,13 +101,13 @@ public sealed class InputActions
             ],
         };
 
-        public InputAction_Bool Select { get; } = new()
+        public InputAction_Bool Shift { get; } = new()
         {
-            Name = "Select",
+            Name = "Shift",
             Bindings =
             [
                 new InputBindingSpec(Handle("Mouse and Keyboard",
-                        "MouseLeft"),
+                        "ShiftLeft"),
                     [
                     ],
                     [
@@ -118,20 +118,17 @@ public sealed class InputActions
             ],
             Triggers =
             [
-                new Press<bool>()
             ],
         };
 
-        public InputAction_Bool ToggleSelect { get; } = new()
+        public InputAction_Bool Select { get; } = new()
         {
-            Name = "ToggleSelect",
+            Name = "Select",
             Bindings =
             [
                 new InputBindingSpec(Handle("Mouse and Keyboard",
                         "MouseLeft"),
                     [
-                        Handle("Mouse and Keyboard",
-                            "ShiftLeft")
                     ],
                     [
                     ]),
@@ -173,7 +170,7 @@ public sealed class InputActions
             {
                 Name = "EditorViewport",
                 Enabled = true,
-                Actions = [Focus, Orbit, Zoom, Select, ToggleSelect, MousePosition],
+                Actions = [Focus, Orbit, Zoom, Shift, Select, MousePosition],
             };
         }
 
