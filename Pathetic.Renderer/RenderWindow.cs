@@ -14,7 +14,8 @@ public sealed partial class RenderWindow(IOptions<RendererOptions> options, ILog
     private Fence? _submitFence;
     private bool _disposed;
 
-    public bool Exists => _window?.Exists ?? false;
+    public bool Exists => _window is { Exists: true };
+    public bool CanRender => _window is { Exists: true, WindowState: not (WindowState.Minimized or WindowState.Hidden) };
     public int Width => _window?.Width ?? 0;
     public int Height => _window?.Height ?? 0;
     public Sdl2Window? Window => _window;
@@ -99,6 +100,9 @@ public sealed partial class RenderWindow(IOptions<RendererOptions> options, ILog
 
     private void OnWindowResized()
     {
+        if (!CanRender || Width <= 0 || Height <= 0)
+            return;
+
         Device.ResizeMainWindow((uint)Width, (uint)Height);
         Resized?.Invoke();
     }
