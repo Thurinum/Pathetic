@@ -23,6 +23,8 @@ public sealed class RaycastService(GpuReadback<Gpu.RaycastHit> readback)
 
     internal bool AwaitingResult => _inFlight is not null;
 
+    internal bool HasWork => _inFlight is not null || _queued.Count > 0;
+
     public event Action<RaycastResponse>? ResultReceived;
 
     public void Raycast(RaycastRequest request) => _queued.Enqueue(request);
