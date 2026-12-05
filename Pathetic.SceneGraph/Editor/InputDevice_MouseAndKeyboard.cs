@@ -19,8 +19,6 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
     private readonly Dictionary<MouseButton, InputValue<bool>> _buttons = [];
     private readonly HashSet<Key> _keysDown = [];
     private readonly HashSet<MouseButton> _buttonsDown = [];
-    private readonly HashSet<Key> _keysPressedSinceUpdate = [];
-    private readonly HashSet<MouseButton> _buttonsPressedSinceUpdate = [];
 
     private readonly InputValue<Vector2> _mousePosition01 = new();
 
@@ -80,16 +78,6 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
     {
         Attach();
 
-        foreach ((Key key, InputValue<bool> value) in _keys)
-            value.Value = _keysDown.Contains(key) || _keysPressedSinceUpdate.Contains(key);
-
-        _keysPressedSinceUpdate.Clear();
-
-        foreach ((MouseButton button, InputValue<bool> value) in _buttons)
-            value.Value = _buttonsDown.Contains(button) || _buttonsPressedSinceUpdate.Contains(button);
-
-        _buttonsPressedSinceUpdate.Clear();
-
         if (_window is not null)
         {
             int x = 0, y = 0, dx = 0, dy = 0;
@@ -128,29 +116,70 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
 
     private void OnKeyDown(KeyEvent e)
     {
+        if (!_keys.TryGetValue(e.Key, out InputValue<bool>? value))
+            return;
+
         _keysDown.Add(e.Key);
-        _keysPressedSinceUpdate.Add(e.Key);
+        value.Value = true;
     }
 
-    private void OnKeyUp(KeyEvent e) => _keysDown.Remove(e.Key);
+    private void OnKeyUp(KeyEvent e)
+    {
+        if (!_keys.TryGetValue(e.Key, out InputValue<bool>? value))
+            return;
+
+        _keysDown.Remove(e.Key);
+        value.Value = false;
+    }
 
     private void OnMouseDown(MouseEvent e)
     {
+        if (!_buttons.TryGetValue(e.MouseButton, out InputValue<bool>? value))
+            return;
+
+        SampleCursor();
         _buttonsDown.Add(e.MouseButton);
-        _buttonsPressedSinceUpdate.Add(e.MouseButton);
+        value.Value = true;
     }
 
-    private void OnMouseUp(MouseEvent e) => _buttonsDown.Remove(e.MouseButton);
+    private void OnMouseUp(MouseEvent e)
+    {
+        if (!_buttons.TryGetValue(e.MouseButton, out InputValue<bool>? value))
+            return;
+
+        _buttonsDown.Remove(e.MouseButton);
+        value.Value = false;
+    }
+
+    private void SampleCursor()
+    {
+        int x = 0, y = 0;
+        Sdl2Window.SdlInstance.GetMouseState(ref x, ref y);
+
+        MousePosition.Value = new Vector2(x, y);
+        _mousePosition01.Value = MousePosition01;
+    }
+
     private void OnMouseWheel(MouseWheelEventArgs e) => _wheelDelta += e.WheelDelta;
 
     private void OnFocusLost()
     {
         // SDL stops delivering KeyUp once the window loses focus, so drop held state
         // or a key released while unfocused stays pressed forever.
+        foreach (Key key in _keysDown)
+        {
+            if (_keys.TryGetValue(key, out InputValue<bool>? value))
+                value.Value = false;
+        }
+
+        foreach (MouseButton button in _buttonsDown)
+        {
+            if (_buttons.TryGetValue(button, out InputValue<bool>? value))
+                value.Value = false;
+        }
+
         _keysDown.Clear();
         _buttonsDown.Clear();
-        _keysPressedSinceUpdate.Clear();
-        _buttonsPressedSinceUpdate.Clear();
     }
 
     private InputValue<T> Register<T>(string name, InputValue<T> value) where T : struct

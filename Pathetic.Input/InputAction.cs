@@ -15,13 +15,14 @@ public abstract class InputAction
     protected void OnCompleted() => Completed?.Invoke();
     protected void OnCancelled() => Cancelled?.Invoke();
 
-    internal abstract void Bind(IReadOnlyDictionary<string, InputDevice> devices);
+    internal abstract void Bind(IReadOnlyDictionary<string, InputDevice> devices, InputContext context);
     internal abstract void Evaluate(float deltaTime, bool enabled);
 }
 
 public abstract class InputAction<T> : InputAction where T : struct
 {
     private InputBinding[] _bindings = [];
+    private InputContext? _context;
 
     public T Value { get; private set; }
     public required IInputTrigger<T>[] Triggers { get; init; }
@@ -29,8 +30,9 @@ public abstract class InputAction<T> : InputAction where T : struct
     protected abstract bool MeetsThreshold(T value);
     protected abstract T Combine(T total, T value);
 
-    internal override void Bind(IReadOnlyDictionary<string, InputDevice> devices)
+    internal override void Bind(IReadOnlyDictionary<string, InputDevice> devices, InputContext context)
     {
+        _context = context;
         ValidateProcessorChain(Processors, typeof(T), bindingIndex: null);
 
         var bindings = new InputBinding[Bindings.Count];
@@ -51,7 +53,12 @@ public abstract class InputAction<T> : InputAction where T : struct
         }
 
         _bindings = bindings;
+
+        foreach (IInputValue source in bindings.Select(binding => binding.Source).Distinct())
+            source.Changed += OnSourceChanged;
     }
+
+    private void OnSourceChanged() => Evaluate(0f, _context?.Enabled ?? false);
 
     private void ValidateProcessorChain(IReadOnlyList<IInputProcessor> processors, Type type, int? bindingIndex)
     {
