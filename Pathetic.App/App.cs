@@ -11,8 +11,8 @@ public sealed class App(
     {
         var scene = sceneManager.CreateScene();
 
-        sceneManager.CreateObject(scene, "fpsCounter")
-            .AddComponent<FPSCounter>();
+        sceneManager.CreateObject(scene, "topBar")
+            .AddComponent<TopBar>();
         
         sceneManager.CreateObject(scene, "renderSettings")
             .AddComponent<RenderSettingsComponent>();
