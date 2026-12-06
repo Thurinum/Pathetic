@@ -1,0 +1,1 @@
+T:System.ComponentModel.Component;Use Pathetic.SceneGraph.Components.Component instead.

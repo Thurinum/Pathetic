@@ -26,3 +26,6 @@ dotnet_diagnostic.IDE0005.severity = error
 
 ; IDE0032 : Use auto property
 dotnet_diagnostic.IDE0032.severity = warning
+
+; RS0030: Do not use banned APIs
+dotnet_diagnostic.RS0030.severity = error
