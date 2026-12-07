@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <RootNamespace>Pathetic.App.Editor</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Using Include="Pathetic.Renderer.Shaders.Gpu" Alias="Gpu" />
+        <Using Include="Pathetic.Renderer.Shaders.Gpu.SceneChange" Alias="SceneChange" />
+        <Using Include="Pathetic.Renderer.Shaders.Gpu.Tonemapper" Alias="Tonemapper" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\DemoApp\DemoApp.csproj" />
+        <ProjectReference Include="..\Pathetic.Editor\Pathetic.Editor.csproj" />
+        <ProjectReference Include="..\Pathetic.Profiling\Pathetic.Profiling.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="NeoVeldrid.ImGui" />
+    </ItemGroup>
+
+</Project>

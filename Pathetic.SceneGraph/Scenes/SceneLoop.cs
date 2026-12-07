@@ -1,19 +1,19 @@
 ﻿using System.Diagnostics;
+using NeoVeldrid;
 using Pathetic.Input;
 using Pathetic.Renderer;
 using Pathetic.SceneGraph.Components;
 
 namespace Pathetic.SceneGraph.Scenes;
 
-public sealed class SceneLoop(SceneManager sceneService, RenderWindow window, ImGuiHost gui, RenderGraphHost rdg, InputSystem input)
+public sealed class SceneLoop(SceneManager sceneService, RenderWindow window, RenderGraphHost rdg, InputSystem input)
 {
     private long _lastTimestamp;
     private float _deltaTime;
     
-    public void Run(Scene scene)
+    public void Run(Scene scene, Action<Scene, float, InputSnapshot>? drawUi = null)
     {
         window.Initialize();
-        gui.Initialize();
         rdg.Initialize();
 
         _lastTimestamp = Stopwatch.GetTimestamp();
@@ -43,10 +43,8 @@ public sealed class SceneLoop(SceneManager sceneService, RenderWindow window, Im
                 LateUpdateComponents(scene);
             
                 rdg.Render(_deltaTime);
-        
-                gui.Begin(_deltaTime, inputSnapshot);
-                GUIComponents(scene);
-                gui.End();
+
+                drawUi?.Invoke(scene, _deltaTime, inputSnapshot);
                 
                 sceneService.FlushDestroyed(scene);
             }
@@ -88,21 +86,6 @@ public sealed class SceneLoop(SceneManager sceneService, RenderWindow window, Im
                     continue;
                 
                 ((IComponentLifecycle)component).LateUpdate(_deltaTime);
-            }
-        }   
-    }
-
-    private void GUIComponents(Scene scene)
-    {
-        for (int i = 0; i < scene.Objects.Count; i++)
-        {
-            var obj = scene.Objects[i];
-            foreach (Component component in obj.Components)
-            {
-                if (!component.IsFullySetup)
-                    continue;
-                
-                ((IComponentLifecycle)component).GUI();
             }
         }   
     }

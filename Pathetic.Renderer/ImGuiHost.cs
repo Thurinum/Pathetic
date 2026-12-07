@@ -8,6 +8,8 @@ public sealed class ImGuiHost(RenderWindow window) : IDisposable
     private ImGuiRenderer? _imgui;
     private bool _disposed;
 
+    public bool WantsCaptureMouse => _imgui is not null && ImGui.GetIO().WantCaptureMouse;
+
     public void Initialize()
     {
         var device = window.Device;

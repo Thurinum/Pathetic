@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <RootNamespace>Pathetic.Editor</RootNamespace>
+        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+        <RuntimeIdentifier>$(NETCoreSdkPortableRuntimeIdentifier)</RuntimeIdentifier>
+        <SelfContained>false</SelfContained>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Using Include="Pathetic.Renderer.Shaders.Gpu" Alias="Gpu" />
+        <Using Include="Pathetic.Renderer.Shaders.Gpu.SceneChange" Alias="SceneChange" />
+        <Using Include="Pathetic.Renderer.Shaders.Gpu.Tonemapper" Alias="Tonemapper" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Pathetic.Renderer\Pathetic.Renderer.csproj" />
+        <ProjectReference Include="..\Pathetic.SceneGraph\Pathetic.SceneGraph.csproj" />
+        <ProjectReference Include="..\Pathetic.Profiling\Pathetic.Profiling.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.Configuration.Ini" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+        <PackageReference Include="Microsoft.Extensions.Hosting" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Console" />
+        <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
+        <PackageReference Include="NeoVeldrid" />
+        <PackageReference Include="NeoVeldrid.ImGui" />
+    </ItemGroup>
+
+</Project>

@@ -1,5 +1,7 @@
 <Solution>
-  <Project Path="Pathetic.App/Pathetic.App.csproj" />
+  <Project Path="DemoApp.Editor/DemoApp.Editor.csproj" />
+  <Project Path="DemoApp/DemoApp.csproj" />
+  <Project Path="Pathetic.Editor/Pathetic.Editor.csproj" />
   <Project Path="Pathetic.Renderer.Shaders/Pathetic.Renderer.Shaders.csproj" />
   <Project Path="Pathetic.Input/Pathetic.Input.csproj" />
   <Project Path="Pathetic.Profiling/Pathetic.Profiling.csproj" />

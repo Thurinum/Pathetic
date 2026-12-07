@@ -6,6 +6,5 @@ internal interface IComponentLifecycle
     void LateSetup();
     void Update(float deltaTime);
     void LateUpdate(float deltaTime);
-    void GUI();
     void Cleanup();
 }

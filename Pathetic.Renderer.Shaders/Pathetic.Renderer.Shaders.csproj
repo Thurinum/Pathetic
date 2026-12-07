@@ -16,6 +16,54 @@
 
     <ItemGroup>
         <SlangShader Include="$(AppShaderDirectory)/**/*.slang;$(RendererShaderDirectory)/**/*.slang" Visible="false" />
+        <SlangShader Include="..\DemoApp\Shaders\Accumulation.slang">
+          <Visible>false</Visible>
+          <Link>Shaders\Accumulation.slang</Link>
+        </SlangShader>
+        <SlangShader Include="..\DemoApp\Shaders\Circles.slang">
+          <Visible>false</Visible>
+          <Link>Shaders\Circles.slang</Link>
+        </SlangShader>
+        <SlangShader Include="..\DemoApp\Shaders\EditorSelectionMask.slang">
+          <Visible>false</Visible>
+          <Link>Shaders\EditorSelectionMask.slang</Link>
+        </SlangShader>
+        <SlangShader Include="..\DemoApp\Shaders\EditorSelectionOutline.slang">
+          <Visible>false</Visible>
+          <Link>Shaders\EditorSelectionOutline.slang</Link>
+        </SlangShader>
+        <SlangShader Include="..\DemoApp\Shaders\Environment.slang">
+          <Visible>false</Visible>
+          <Link>Shaders\Environment.slang</Link>
+        </SlangShader>
+        <SlangShader Include="..\DemoApp\Shaders\Materials.slang">
+          <Visible>false</Visible>
+          <Link>Shaders\Materials.slang</Link>
+        </SlangShader>
+        <SlangShader Include="..\DemoApp\Shaders\PathTracer.slang">
+          <Visible>false</Visible>
+          <Link>Shaders\PathTracer.slang</Link>
+        </SlangShader>
+        <SlangShader Include="..\DemoApp\Shaders\ProfileCounters.slang">
+          <Visible>false</Visible>
+          <Link>Shaders\ProfileCounters.slang</Link>
+        </SlangShader>
+        <SlangShader Include="..\DemoApp\Shaders\Raycast.slang">
+          <Visible>false</Visible>
+          <Link>Shaders\Raycast.slang</Link>
+        </SlangShader>
+        <SlangShader Include="..\DemoApp\Shaders\TemporalAccumulation.slang">
+          <Visible>false</Visible>
+          <Link>Shaders\TemporalAccumulation.slang</Link>
+        </SlangShader>
+        <SlangShader Include="..\DemoApp\Shaders\Tonemapping\AgX.slang">
+          <Visible>false</Visible>
+          <Link>Shaders\Tonemapping\AgX.slang</Link>
+        </SlangShader>
+        <SlangShader Include="..\DemoApp\Shaders\Tonemapping\Tonemap.slang">
+          <Visible>false</Visible>
+          <Link>Shaders\Tonemapping\Tonemap.slang</Link>
+        </SlangShader>
         <SlangShaderHeader Include="$(AppShaderDirectory)/**/*.slangh;$(RendererShaderDirectory)/**/*.slangh" Visible="false" />
 
         <SlangGeneratedSource Include="@(SlangShader->'$(SlangIntermediateDirectory)/gen/%(Filename).g.cs')" Visible="false" />
