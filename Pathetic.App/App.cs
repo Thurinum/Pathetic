@@ -1,4 +1,5 @@
 using Pathetic.App.Components.GUI;
+using Pathetic.SceneGraph.Editor;
 using Pathetic.SceneGraph.Scenes;
 
 namespace Pathetic.App;
@@ -22,6 +23,12 @@ public sealed class App(
 
         sceneManager.CreateObject(scene, nameof(SceneSelector))
             .AddComponent<SceneSelector>();
+
+        sceneManager.CreateObject(scene, nameof(ConvergenceProgressComponent))
+            .AddComponent<ConvergenceProgressComponent>();
+
+        sceneManager.CreateObject(scene, nameof(EditorProgressComponent))
+            .AddComponent<EditorProgressComponent>();
 
 #if PROFILING
         sceneManager.CreateObject(scene, nameof(ProfilerOverlay))

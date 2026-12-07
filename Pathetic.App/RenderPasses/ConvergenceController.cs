@@ -19,7 +19,7 @@ public sealed partial class ConvergenceController(
     private bool _wasTaaEnabled = true;
     private uint _debugRevision;
     private bool _invalidated;
-    private ConvergencePlan _plan;
+    public ConvergencePlan Plan { get; private set; }
 
     public void Invalidate() => _invalidated = true;
 
@@ -27,7 +27,7 @@ public sealed partial class ConvergenceController(
     public ConvergencePlan GetPlan(uint frameIndex, SceneChange sceneRevision)
     {
         if (_lastFrameIndex == frameIndex)
-            return _plan;
+            return Plan;
 
         bool firstFrame = _lastFrameIndex is null;
         _lastFrameIndex = frameIndex;
@@ -60,7 +60,7 @@ public sealed partial class ConvergenceController(
             ? pathTracer.Value.MovingSamplesPerPixel
             : pathTracer.Value.SamplesPerPixel;
 
-        _plan = new ConvergencePlan(
+        Plan = new ConvergencePlan(
             _runPathTracer,
             resetAccumulation,
             Math.Max(1u, samplesPerPixel),
@@ -68,7 +68,7 @@ public sealed partial class ConvergenceController(
 
         _wasMoving = isMoving;
         _wasTaaEnabled = taaEnabled;
-        return _plan;
+        return Plan;
     }
 
     private uint GetMaxFrames(TemporalAccumulationOptions taa)
