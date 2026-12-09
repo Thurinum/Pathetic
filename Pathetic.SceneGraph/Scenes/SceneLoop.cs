@@ -25,9 +25,18 @@ public sealed class SceneLoop(SceneManager sceneService, RenderWindow window, Im
             if (!window.Exists)
                 break;
             
+            UpdateDeltaTime();
+
+            // attempting to render when not presenting causes NeoVeldrid to spam rebuild swapchain and leak memory
+            if (!window.CanRender)
+            {
+                // when not presenting, poll at an arbitrary rate to avoid wasting cpu cycles
+                Thread.Sleep(16);
+                continue;
+            }
+
             window.BeginFrame();
             {
-                UpdateDeltaTime();
                 sceneService.FlushSetup(scene);
                 input.Update(_deltaTime);
                 UpdateComponents(scene);

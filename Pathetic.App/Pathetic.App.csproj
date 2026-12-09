@@ -11,6 +11,8 @@
 
     <ItemGroup>
         <Using Include="Pathetic.Renderer.Shaders.Gpu" Alias="Gpu" />
+        <Using Include="Pathetic.Renderer.Shaders.Gpu.SceneChange" Alias="SceneChange" />
+        <Using Include="Pathetic.Renderer.Shaders.Gpu.Tonemapper" Alias="Tonemapper" />
     </ItemGroup>
 
     <ItemGroup>

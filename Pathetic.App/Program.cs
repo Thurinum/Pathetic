@@ -12,9 +12,7 @@ using Pathetic.App.Scenes.DI;
 using Pathetic.Input;
 using Pathetic.Profiling.DI;
 using Pathetic.Renderer;
-using Pathetic.Renderer.Bvh;
 using Pathetic.Renderer.DI;
-using Pathetic.Renderer.Resources;
 using Pathetic.SceneGraph.DI;
 
 var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
@@ -36,14 +34,21 @@ AddOptions<CameraOptions>();
 
 builder.Services.AddSingleton<RenderDebugSettings>();
 builder.Services.AddSingleton<ConvergenceController>();
+builder.Services.AddSingleton<RaycastService>();
 
 builder.Services.AddRenderer(graph => graph
     // .AddPass<CirclesPass>()
     .AddPass<PathTracerPass>()
     .AddPass<TemporalAccumulationPass>()
+    .AddPass<RaycastPass>()
+    .AddPass<EditorSelectionMaskPass>()
+    .AddPass<EditorSelectionOutlinePass>()
     .Present(Gpu.Bindings.TemporalAccumulation.Color));
 
 builder.Services.AddSceneRendering();
+builder.Services.AddSnapshotBuffer<Gpu.PrimitiveRef>(Gpu.Bindings.EditorSelectionMask.Selections);
+builder.Services.AddWritableBuffer<Gpu.RaycastHit>(Gpu.Bindings.Raycast.RaycastHits);
+
 builder.Services.AddSceneGraph();
 builder.Services.AddScene<DefaultScene>();
 builder.Services.AddScene<OneWeekendScene>();

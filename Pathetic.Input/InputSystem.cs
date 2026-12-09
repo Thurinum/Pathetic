@@ -17,7 +17,7 @@ public sealed class InputSystem
             {
                 try
                 {
-                    action.Bind(devicesByName);
+                    action.Bind(devicesByName, context);
                 }
                 catch (InvalidOperationException e)
                 {
@@ -30,7 +30,7 @@ public sealed class InputSystem
     public void Update(float deltaTime)
     {
         UpdateDevices(deltaTime);
-        UpdateActions(deltaTime);
+        EvaluateActions(deltaTime);
     }
 
     private void UpdateDevices(float deltaTime)
@@ -41,7 +41,7 @@ public sealed class InputSystem
         }
     }
 
-    private void UpdateActions(float deltaTime)
+    private void EvaluateActions(float deltaTime)
     {
         foreach (InputContext ctx in _contexts)
         {

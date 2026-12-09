@@ -20,6 +20,8 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
     private readonly HashSet<Key> _keysDown = [];
     private readonly HashSet<MouseButton> _buttonsDown = [];
 
+    private readonly InputValue<Vector2> _mousePosition01 = new();
+
     private Sdl2Window? _window;
     private float _wheelDelta;
     private bool _disposed;
@@ -30,6 +32,25 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
     public InputValue<Vector2> MousePosition { get; } = new();
     public InputValue<Vector2> MouseDelta { get; } = new();
     public InputValue<float> MouseWheel { get; } = new();
+
+    /// <summary>
+    /// Mouse position in the renderer's 2D space: normalized to [0, 1] over the window,
+    /// with the origin at the top-left corner and Y growing downward, so it matches the
+    /// <c>screenUV</c> used to build primary rays and <c>Circle.Position01</c>.
+    /// Not clamped: positions outside the window fall outside [0, 1].
+    /// </summary>
+    public Vector2 MousePosition01
+    {
+        get
+        {
+            Vector2 size = new(_renderWindow.Width, _renderWindow.Height);
+
+            if (size.X <= 0 || size.Y <= 0)
+                return Vector2.Zero;
+
+            return MousePosition.Value / size;
+        }
+    }
 
     public InputDevice_MouseAndKeyboard(RenderWindow renderWindow)
     {
@@ -50,17 +71,12 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
         Snapshot["MousePosition"] = MousePosition;
         Snapshot["MouseDelta"] = MouseDelta;
         Snapshot["MouseWheel"] = MouseWheel;
+        Snapshot["MousePosition01"] = _mousePosition01;
     }
 
     public override void Update(float deltaTime)
     {
         Attach();
-
-        foreach ((Key key, InputValue<bool> value) in _keys)
-            value.Value = _keysDown.Contains(key);
-
-        foreach ((MouseButton button, InputValue<bool> value) in _buttons)
-            value.Value = _buttonsDown.Contains(button);
 
         if (_window is not null)
         {
@@ -80,6 +96,8 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
 
         MouseWheel.Value = _wheelDelta;
         _wheelDelta = 0f;
+
+        _mousePosition01.Value = MousePosition01;
     }
 
     private void Attach()
@@ -96,16 +114,70 @@ public sealed class InputDevice_MouseAndKeyboard : InputDevice, IDisposable
         window.FocusLost += OnFocusLost;
     }
 
-    private void OnKeyDown(KeyEvent e) => _keysDown.Add(e.Key);
-    private void OnKeyUp(KeyEvent e) => _keysDown.Remove(e.Key);
-    private void OnMouseDown(MouseEvent e) => _buttonsDown.Add(e.MouseButton);
-    private void OnMouseUp(MouseEvent e) => _buttonsDown.Remove(e.MouseButton);
+    private void OnKeyDown(KeyEvent e)
+    {
+        if (!_keys.TryGetValue(e.Key, out InputValue<bool>? value))
+            return;
+
+        _keysDown.Add(e.Key);
+        value.Value = true;
+    }
+
+    private void OnKeyUp(KeyEvent e)
+    {
+        if (!_keys.TryGetValue(e.Key, out InputValue<bool>? value))
+            return;
+
+        _keysDown.Remove(e.Key);
+        value.Value = false;
+    }
+
+    private void OnMouseDown(MouseEvent e)
+    {
+        if (!_buttons.TryGetValue(e.MouseButton, out InputValue<bool>? value))
+            return;
+
+        SampleCursor();
+        _buttonsDown.Add(e.MouseButton);
+        value.Value = true;
+    }
+
+    private void OnMouseUp(MouseEvent e)
+    {
+        if (!_buttons.TryGetValue(e.MouseButton, out InputValue<bool>? value))
+            return;
+
+        _buttonsDown.Remove(e.MouseButton);
+        value.Value = false;
+    }
+
+    private void SampleCursor()
+    {
+        int x = 0, y = 0;
+        Sdl2Window.SdlInstance.GetMouseState(ref x, ref y);
+
+        MousePosition.Value = new Vector2(x, y);
+        _mousePosition01.Value = MousePosition01;
+    }
+
     private void OnMouseWheel(MouseWheelEventArgs e) => _wheelDelta += e.WheelDelta;
 
     private void OnFocusLost()
     {
         // SDL stops delivering KeyUp once the window loses focus, so drop held state
         // or a key released while unfocused stays pressed forever.
+        foreach (Key key in _keysDown)
+        {
+            if (_keys.TryGetValue(key, out InputValue<bool>? value))
+                value.Value = false;
+        }
+
+        foreach (MouseButton button in _buttonsDown)
+        {
+            if (_buttons.TryGetValue(button, out InputValue<bool>? value))
+                value.Value = false;
+        }
+
         _keysDown.Clear();
         _buttonsDown.Clear();
     }

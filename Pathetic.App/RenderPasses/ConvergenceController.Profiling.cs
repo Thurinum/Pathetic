@@ -4,17 +4,17 @@ namespace Pathetic.App.RenderPasses;
 public sealed partial class ConvergenceController
 {
     [ProfileTag("convergence.spp")]
-    internal uint SamplesPerPixel => _plan.SamplesPerPixel;
+    internal uint SamplesPerPixel => Plan.SamplesPerPixel;
 
     [ProfileTag("convergence.frames")]
-    internal uint FramesSinceReset => _framesSinceReset;
+    internal uint FramesSinceReset { get; private set; }
 
     [ProfileTag("convergence.max_frames")]
-    internal uint MaxFrames => _plan.MaxFrames;
+    internal uint MaxFrames => Plan.MaxFrames;
 
     [ProfileTag("convergence.reset")]
-    internal bool IsResetting => _plan.ResetAccumulation;
+    internal bool IsResetting => Plan.ResetAccumulation;
 
     [ProfileTag("convergence.path_tracing")]
-    internal bool IsPathTracing => _plan.RunPathTracer;
+    internal bool IsPathTracing => Plan.RunPathTracer;
 }

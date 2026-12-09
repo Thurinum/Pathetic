@@ -1,5 +1,4 @@
 using Pathetic.App.Assets;
-using Pathetic.SceneGraph;
 using Pathetic.SceneGraph.Scenes;
 
 namespace Pathetic.App.Scenes;

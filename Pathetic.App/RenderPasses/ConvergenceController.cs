@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Options;
-using Pathetic.Renderer.Resources;
 
 namespace Pathetic.App.RenderPasses;
 
@@ -15,13 +14,12 @@ public sealed partial class ConvergenceController(
     RenderDebugSettings debug)
 {
     private uint? _lastFrameIndex;
-    private uint _framesSinceReset;
     private bool _runPathTracer = true;
     private bool _wasMoving;
     private bool _wasTaaEnabled = true;
     private uint _debugRevision;
     private bool _invalidated;
-    private ConvergencePlan _plan;
+    public ConvergencePlan Plan { get; private set; }
 
     public void Invalidate() => _invalidated = true;
 
@@ -29,12 +27,12 @@ public sealed partial class ConvergenceController(
     public ConvergencePlan GetPlan(uint frameIndex, SceneChange sceneRevision)
     {
         if (_lastFrameIndex == frameIndex)
-            return _plan;
+            return Plan;
 
         bool firstFrame = _lastFrameIndex is null;
         _lastFrameIndex = frameIndex;
 
-        var taa = temporalAccumulation.Value;
+        TemporalAccumulationOptions taa = temporalAccumulation.Value;
         bool taaEnabled = taa.Enabled;
         bool isMoving = sceneRevision != SceneChange.None;
 
@@ -47,22 +45,22 @@ public sealed partial class ConvergenceController(
 
         if (resetAccumulation)
         {
-            _framesSinceReset = 0;
+            FramesSinceReset = 0;
             _runPathTracer = true;
         }
         else
         {
-            if (_runPathTracer && _framesSinceReset < uint.MaxValue)
-                _framesSinceReset++;
+            if (_runPathTracer && FramesSinceReset < uint.MaxValue)
+                FramesSinceReset++;
 
-            _runPathTracer = maxFrames == 0 || _framesSinceReset < maxFrames;
+            _runPathTracer = maxFrames == 0 || FramesSinceReset < maxFrames;
         }
 
         uint samplesPerPixel = isMoving
             ? pathTracer.Value.MovingSamplesPerPixel
             : pathTracer.Value.SamplesPerPixel;
 
-        _plan = new ConvergencePlan(
+        Plan = new ConvergencePlan(
             _runPathTracer,
             resetAccumulation,
             Math.Max(1u, samplesPerPixel),
@@ -70,7 +68,7 @@ public sealed partial class ConvergenceController(
 
         _wasMoving = isMoving;
         _wasTaaEnabled = taaEnabled;
-        return _plan;
+        return Plan;
     }
 
     private uint GetMaxFrames(TemporalAccumulationOptions taa)

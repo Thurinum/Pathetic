@@ -29,6 +29,7 @@ public interface IInputValue
 {
     Type Type { get; }
     object Value { get; }
+    event Action? Changed;
 }
 
 public interface IInputValue<out T> : IInputValue where T : struct
@@ -47,8 +48,22 @@ public sealed class InputValue<T> : IInputValue<T> where T : struct
         }
     }
 
+    public event Action? Changed;
+
     public Type Type { get; } = typeof(T);
-    public T Value { get; set; }
+
+    public T Value
+    {
+        get;
+        set
+        {
+            if (EqualityComparer<T>.Default.Equals(field, value))
+                return;
+
+            field = value;
+            Changed?.Invoke();
+        }
+    }
 
     private static bool IsSupported(Type type)
     {

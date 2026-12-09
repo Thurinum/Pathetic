@@ -1,8 +1,6 @@
 ﻿module Tonemap;
 import AgX;
 
-// sync with Pathetic.App.RenderPasses.Tonemapper.
-// TODO: reflect this enum to generate the ImGui
 public enum Tonemapper 
 {
     None = 0,
