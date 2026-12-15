@@ -1,6 +1,7 @@
 using NeoVeldrid;
 using System.Numerics;
 using Microsoft.Extensions.Options;
+using Pathetic.App.Components;
 
 namespace Pathetic.App.Scenes.Catalog;
 
@@ -26,9 +27,15 @@ public sealed class SphereFieldScene(IOptions<SceneOptions> options) : ISceneDef
             var albedo = RgbaByte.Rgb(random.NextSingle(), random.NextSingle(), random.NextSingle());
 
             if (random.NextSingle() < LightProbability)
-                builder.AddSphere(position, radius, albedo, RgbaByte.Rgb(1.0f, 0.9f, 0.7f), LightStrength);
+                builder.AddSphere(position, radius,
+                    Material.Default with
+                    {
+                        Albedo = albedo,
+                        Emission = RgbaByte.Rgb(1.0f, 0.9f, 0.7f),
+                        EmissionStrength = LightStrength
+                    });
             else
-                builder.AddSphere(position, radius, albedo);
+                builder.AddSphere(position, radius, Material.Default with { Albedo = albedo });
         }
     }
 }

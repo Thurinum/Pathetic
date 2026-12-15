@@ -1,5 +1,6 @@
 using System.Numerics;
 using NeoVeldrid;
+using Pathetic.App.Components;
 
 namespace Pathetic.App.Scenes.Catalog;
 
@@ -17,15 +18,25 @@ public sealed class CornellBoxScene : ISceneDefinition
     {
         RgbaByte white = RgbaByte.Rgb(0.73f, 0.73f, 0.73f);
 
-        builder.AddSphere(new(-HalfWidth - WallRadius, Height / 2, 0), WallRadius, RgbaByte.Rgb(0.65f, 0.05f, 0.05f));
-        builder.AddSphere(new(HalfWidth + WallRadius, Height / 2, 0), WallRadius, RgbaByte.Rgb(0.12f, 0.45f, 0.15f));
-        builder.AddSphere(new(0, Height / 2, -HalfDepth - WallRadius), WallRadius, white);
-        builder.AddSphere(new(0, -WallRadius, 0), WallRadius, white);
-        builder.AddSphere(new(0, Height + WallRadius, 0), WallRadius, white);
-        builder.AddSphere(new(0, Height / 2, HalfDepth + WallRadius), WallRadius, RgbaByte.Rgb(0, 0, 0));
+        builder.AddSphere(new(-HalfWidth - WallRadius, Height / 2, 0), WallRadius,
+            Material.Default with { Albedo = RgbaByte.Rgb(0.65f, 0.05f, 0.05f) });
+        builder.AddSphere(new(HalfWidth + WallRadius, Height / 2, 0), WallRadius,
+            Material.Default with { Albedo = RgbaByte.Rgb(0.12f, 0.45f, 0.15f) });
+        builder.AddSphere(new(0, Height / 2, -HalfDepth - WallRadius), WallRadius,
+            Material.Default with { Albedo = white });
+        builder.AddSphere(new(0, -WallRadius, 0), WallRadius, Material.Default with { Albedo = white });
+        builder.AddSphere(new(0, Height + WallRadius, 0), WallRadius, Material.Default with { Albedo = white });
+        builder.AddSphere(new(0, Height / 2, HalfDepth + WallRadius), WallRadius,
+            Material.Default with { Albedo = RgbaByte.Rgb(0, 0, 0) });
 
-        builder.AddSphere(new(0, Height - 0.5f, 0), 1.5f, RgbaByte.Rgb(0, 0, 0), RgbaByte.Rgb(1.0f, 0.9f, 0.7f), LightStrength);
-        builder.AddSphere(new(-2.5f, 2.5f, -3), 2.5f, white);
-        builder.AddSphere(new(2.5f, 1.8f, 1), 1.8f, white);
+        builder.AddSphere(new(0, Height - 0.5f, 0), 1.5f,
+            Material.Default with
+            {
+                Albedo = RgbaByte.Rgb(0, 0, 0),
+                Emission = RgbaByte.Rgb(1.0f, 0.9f, 0.7f),
+                EmissionStrength = LightStrength
+            });
+        builder.AddSphere(new(-2.5f, 2.5f, -3), 2.5f, Material.Default with { Albedo = white });
+        builder.AddSphere(new(2.5f, 1.8f, 1), 1.8f, Material.Default with { Albedo = white });
     }
 }
