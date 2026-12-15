@@ -51,12 +51,20 @@ void BuildTangentFrame(float3 n, out float3 tangent, out float3 bitangent)
     bitangent = cross(n, tangent);
 }
 
-float3 FresnelSchlick(float3 f0, float cosTheta)
+float FresnelSchlick(float f0, float cosTheta)
 {
     float oneMinusCosTheta = 1.0 - clamp(cosTheta, 0.0, 1.0);
-    float fresnelWeight = oneMinusCosTheta * oneMinusCosTheta * oneMinusCosTheta *
-        oneMinusCosTheta * oneMinusCosTheta;
+    float fresnelWeight = pow(oneMinusCosTheta, 5.0);
     return f0 + (1.0 - f0) * fresnelWeight;
+}
+
+float3 FresnelSchlick(float3 f0, float cosTheta)
+{
+    return float3(
+        FresnelSchlick(f0.x, cosTheta),
+        FresnelSchlick(f0.y, cosTheta),
+        FresnelSchlick(f0.z, cosTheta)
+    );
 }
 
 float GgxDistribution(float alpha, float cosTheta)
@@ -179,9 +187,7 @@ public MaterialSample Sample(Material material, float3 P, float3 n, float3 norma
 
         float r0 = (etaIncident - etaTransmitted) / (etaIncident + etaTransmitted);
         r0 *= r0;
-        float fresnel = r0 + (1.0 - r0) * (1.0 - cosIncident) *
-            (1.0 - cosIncident) * (1.0 - cosIncident) *
-            (1.0 - cosIncident) * (1.0 - cosIncident);
+        float fresnel = FresnelSchlick(r0, cosIncident);
 
         result.IsIdeal = 1u;
         result.Pdf = 1.0;
@@ -212,7 +218,7 @@ public MaterialSample Sample(Material material, float3 P, float3 n, float3 norma
         float3 f0 = material.NormalIncidenceReflectance.UnpackRgb();
         if (alpha < 1e-3)
         {
-            result.Wi = normalize(-wo + 2.0 * cosThetaO * surfaceNormal);
+            result.Wi = reflect(-wo, surfaceNormal);
             result.W = FresnelSchlick(f0, cosThetaO);
             result.Pdf = 1.0;
             result.IsIdeal = 1u;
@@ -236,7 +242,7 @@ public MaterialSample Sample(Material material, float3 P, float3 n, float3 norma
         if (cosThetaOM <= 0.0)
             return result;
 
-        result.Wi = normalize(-wo + 2.0 * cosThetaOM * m);
+        result.Wi = reflect(-wo, m);
         float cosThetaI = dot(surfaceNormal, result.Wi);
         float cosThetaGM = dot(geometricNormal, result.Wi);
         if (cosThetaI <= 0.0 || cosThetaGM <= 0.0)
