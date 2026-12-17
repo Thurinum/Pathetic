@@ -1,7 +1,9 @@
 module Materials;
 
+import CPUType;
 import Random;
 
+[CPUTypeRef("NeoVeldrid")]
 public struct RgbaByte
 {
     public uint Packed;
@@ -20,6 +22,7 @@ public enum MaterialType
     RoughConductor = 3u,
 }
 
+[CPUType]
 public struct Material
 {
     public RgbaByte Albedo;

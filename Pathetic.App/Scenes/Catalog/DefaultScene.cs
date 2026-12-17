@@ -23,21 +23,21 @@ public sealed class DefaultScene(IOptions<SceneOptions> options) : ISceneDefinit
         builder.AddPlane(new(0, -0.5f, 0), Quaternion.FromEuler(new(-90, 0, 0)), FloorSize, RgbaByte.Rgb(0.6f, 0.6f, 0.6f));
 
         builder.AddSphere(new(2.0f, -0.2f, 0.0f), 0.7f,
-            Material.Default with
+            Gpu.Material.Default with
             {
                 Type = Gpu.MaterialType.RoughConductor,
                 Roughness = 0.1f,
                 NormalIncidenceReflectance = new(100, 100, 100, 255)
             });
         builder.AddSphere(new(-1.3f, -0.3f, 0.9f), 0.2f,
-            Material.Default with
+            Gpu.Material.Default with
             {
                 Type = Gpu.MaterialType.RoughConductor, 
                 Roughness = 0.01f, 
                 NormalIncidenceReflectance = new(200, 200, 200, 255)
             });
         builder.AddSphere(new(-0.2f, 1.0f, 0.0f), 0.7f,
-            Material.Default with
+            Gpu.Material.Default with
             {
                 Albedo = RgbaByte.Rgb(0, 0, 0),
                 Emission = RgbaByte.Rgb(1.0f, 0.8f, 0.6f),

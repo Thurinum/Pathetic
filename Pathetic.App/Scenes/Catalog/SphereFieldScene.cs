@@ -28,14 +28,14 @@ public sealed class SphereFieldScene(IOptions<SceneOptions> options) : ISceneDef
 
             if (random.NextSingle() < LightProbability)
                 builder.AddSphere(position, radius,
-                    Material.Default with
+                    Gpu.Material.Default with
                     {
                         Albedo = albedo,
                         Emission = RgbaByte.Rgb(1.0f, 0.9f, 0.7f),
                         EmissionStrength = LightStrength
                     });
             else
-                builder.AddSphere(position, radius, Material.Default with { Albedo = albedo });
+                builder.AddSphere(position, radius, Gpu.Material.Default with { Albedo = albedo });
         }
     }
 }

@@ -24,13 +24,13 @@ public sealed class SphereflakeScene : ISceneDefinition
     public void Build(SceneBuilder builder)
     {
         builder.AddSphere(new(0, -GroundRadius, 0), GroundRadius,
-            Material.Default with { Albedo = RgbaByte.Rgb(0.5f, 0.5f, 0.5f) });
+            Gpu.Material.Default with { Albedo = RgbaByte.Rgb(0.5f, 0.5f, 0.5f) });
         AddFlake(builder, new Vector3(0, RootHeight, 0), 1f, Vector3.UnitY, depth: 0);
     }
 
     private static void AddFlake(SceneBuilder builder, Vector3 center, float radius, Vector3 axis, int depth)
     {
-        builder.AddSphere(center, radius, Material.Default with { Albedo = DepthColors[depth] });
+        builder.AddSphere(center, radius, Gpu.Material.Default with { Albedo = DepthColors[depth] });
 
         if (depth == MaxDepth)
             return;

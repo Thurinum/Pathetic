@@ -21,10 +21,10 @@ public sealed class OneWeekendScene(IOptions<SceneOptions> options) : ISceneDefi
     public void Build(SceneBuilder builder)
     {
         builder.AddSphere(new(0, -GroundRadius, 0), GroundRadius,
-            Material.Default with { Albedo = RgbaByte.Rgb(0.5f, 0.5f, 0.5f) });
-        builder.AddSphere(new(0, 1, 0), 1, Material.Default with { Albedo = RgbaByte.Rgb(0.8f, 0.8f, 0.9f) });
-        builder.AddSphere(new(-4, 1, 0), 1, Material.Default with { Albedo = RgbaByte.Rgb(0.4f, 0.2f, 0.1f) });
-        builder.AddSphere(new(4, 1, 0), 1, Material.Default with { Albedo = RgbaByte.Rgb(0.7f, 0.6f, 0.5f) });
+            Gpu.Material.Default with { Albedo = RgbaByte.Rgb(0.5f, 0.5f, 0.5f) });
+        builder.AddSphere(new(0, 1, 0), 1, Gpu.Material.Default with { Albedo = RgbaByte.Rgb(0.8f, 0.8f, 0.9f) });
+        builder.AddSphere(new(-4, 1, 0), 1, Gpu.Material.Default with { Albedo = RgbaByte.Rgb(0.4f, 0.2f, 0.1f) });
+        builder.AddSphere(new(4, 1, 0), 1, Gpu.Material.Default with { Albedo = RgbaByte.Rgb(0.7f, 0.6f, 0.5f) });
 
         var random = new Random(options.Value.Seed);
         for (int a = -GridHalfExtent; a < GridHalfExtent; a++)
@@ -36,7 +36,7 @@ public sealed class OneWeekendScene(IOptions<SceneOptions> options) : ISceneDefi
 
                 if (Vector3.Distance(center, ClearancePoint) > BigSphereClearance)
                     builder.AddSphere(center, SmallRadius,
-                        Material.Default with { Albedo = RgbaByte.Rgb(color.X, color.Y, color.Z) });
+                        Gpu.Material.Default with { Albedo = RgbaByte.Rgb(color.X, color.Y, color.Z) });
             }
         }
     }

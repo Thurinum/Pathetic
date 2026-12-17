@@ -30,6 +30,10 @@
                           GlobalPropertiesToRemove="$(SlangGeneratorGlobalPropertiesToRemove)" />
     </ItemGroup>
 
+    <ItemGroup>
+        <PackageReference Include="NeoVeldrid" />
+    </ItemGroup>
+
     <Target Name="ResolveSlangGenerator" DependsOnTargets="ResolveProjectReferences">
         <MSBuild Projects="$(SlangGeneratorProject)"
                  Targets="GetTargetPath"

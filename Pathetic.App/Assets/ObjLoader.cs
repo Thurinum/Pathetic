@@ -5,11 +5,10 @@ using NeoVeldrid;
 using Pathetic.App.Components;
 using Silk.NET.Assimp;
 using File = System.IO.File;
-using Material = Pathetic.App.Components.Material;
 
 namespace Pathetic.App.Assets;
 
-public sealed record MeshAsset(MeshTriangle[] Triangles, Material Material);
+public sealed record MeshAsset(MeshTriangle[] Triangles, Gpu.Material Material);
 
 public sealed class ObjLoader(ILogger<ObjLoader> logger)
 {
@@ -56,7 +55,7 @@ public sealed class ObjLoader(ILogger<ObjLoader> logger)
             var triangles = new List<MeshTriangle>();
             CollectTriangles(scene, scene->MRootNode, Matrix4x4.Identity, triangles);
 
-            Material material = Material.Default;
+            Gpu.Material material = Gpu.Material.Default;
 
             if (ReadDiffuse(assimp, scene) is { } albedo)
                 material = material with { Albedo = albedo };
