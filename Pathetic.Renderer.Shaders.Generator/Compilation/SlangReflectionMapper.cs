@@ -9,6 +9,7 @@ namespace Pathetic.Renderer.Shaders.Generator.Compilation;
 internal static class SlangReflectionMapper
 {
     private const string CpuTypeAttributeName = "CPUType";
+    private const string CpuTypeRefAttributeName = "CPUTypeRef";
     private const DeclKind SlangEnumDeclKind = (DeclKind)7;
     private const TypeKind SlangEnumKind = (TypeKind)20;
 
@@ -89,8 +90,11 @@ internal static class SlangReflectionMapper
     {
         TypeReflection type = declaration.Type;
 
-        if (ReadCpuTypeName(type) is not { } cpuTypeName)
+        if (ReadCpuTypeAttribute(type) is not { } cpuType)
             return null;
+
+        if (ReadCpuTypeRefAttribute(type) is not null)
+            throw new ShaderCompilerException($"Struct '{type.Name}' cannot use both [CPUType] and [CPUTypeRef].");
 
         TypeLayoutReflection layout = session.GetTypeLayout(type, 0, LayoutRules.Default, out DiagnosticInfo diagnostics);
         SlangDiagnostics.ThrowIfErrors(diagnostics);
@@ -107,12 +111,12 @@ internal static class SlangReflectionMapper
             end = Math.Max(end, offset + (int)fieldTypeLayout.GetSize());
             alignment = Math.Max(alignment, fieldTypeLayout.GetAlignment(ParameterCategory.Uniform));
 
-            (string csType, string? enumName) = MapFieldType($"{source.ModuleName}.{declaration.Name}.{fieldLayout.Name}", fieldLayout);
+            (string csType, string? enumName, string? nestedTypeName) = MapFieldType($"{source.ModuleName}.{declaration.Name}.{fieldLayout.Name}", fieldLayout);
 
-            fields.Add(new FieldModel(fieldLayout.Name, offset, csType, enumName));
+            fields.Add(new FieldModel(fieldLayout.Name, offset, csType, enumName, nestedTypeName));
         }
 
-        return new TypeModel(cpuTypeName, (end + alignment - 1) / alignment * alignment, fields);
+        return new TypeModel(cpuType.Name, (end + alignment - 1) / alignment * alignment, fields);
     }
 
     private static EnumModel? ReadEnum(ShaderSource source, DeclReflection declaration)
@@ -145,32 +149,73 @@ internal static class SlangReflectionMapper
         }
     }
 
-    private static string? ReadCpuTypeName(TypeReflection type)
+    private sealed record CpuTypeAttribute(string Name);
+
+    private static CpuTypeAttribute? ReadCpuTypeAttribute(TypeReflection type)
     {
         foreach (Attribute attribute in type.UserAttributes)
         {
             if (!string.Equals(attribute.Name, CpuTypeAttributeName, StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            string? uniqueName = attribute.ArgumentCount > 0 ? attribute.GetArgumentValueString(0) : null;
-            return string.IsNullOrWhiteSpace(uniqueName) ? type.Name : uniqueName;
+            string? uniqueName = ReadStringArgument(attribute, 0);
+            return new CpuTypeAttribute(string.IsNullOrWhiteSpace(uniqueName) ? type.Name : uniqueName);
         }
 
         return null;
     }
 
-    private static (string CsType, string? EnumName) MapFieldType(string field, VariableLayoutReflection fieldLayout)
+    private static string? ReadCpuTypeRefAttribute(TypeReflection type)
+    {
+        foreach (Attribute attribute in type.UserAttributes)
+        {
+            if (!string.Equals(attribute.Name, CpuTypeRefAttributeName, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            string? ns = ReadStringArgument(attribute, 0);
+
+            if (string.IsNullOrWhiteSpace(ns))
+                throw new ShaderCompilerException($"Struct '{type.Name}' uses [CPUTypeRef] without a C# namespace.");
+
+            return ns;
+        }
+
+        return null;
+    }
+
+    private static string? ReadStringArgument(Attribute attribute, uint index) =>
+        attribute.ArgumentCount > index ? attribute.GetArgumentValueString(index) : null;
+
+    private static (string CsType, string? EnumName, string? CpuTypeName) MapFieldType(string field, VariableLayoutReflection fieldLayout)
     {
         TypeReflection type = fieldLayout.Variable.Type;
         TypeLayoutReflection layout = fieldLayout.TypeLayout;
 
         return type.Kind switch
         {
-            TypeKind.Scalar => (MapScalar(field, layout.ScalarType), null),
-            TypeKind.Vector => (MapVector(field, layout), null),
-            SlangEnumKind => (MapEnum(field, type), type.Name),
+            TypeKind.Scalar => (MapScalar(field, layout.ScalarType), null, null),
+            TypeKind.Vector => (MapVector(field, layout), null, null),
+            SlangEnumKind => (MapEnum(field, type), type.Name, null),
+            TypeKind.Struct => MapStruct(field, type),
             _ => throw new ShaderCompilerException($"Field '{field}' uses unsupported Slang type '{type.Name}' (kind {type.Kind})."),
         };
+    }
+
+    private static (string CsType, string? EnumName, string? CpuTypeName) MapStruct(string field, TypeReflection type)
+    {
+        CpuTypeAttribute? cpuType = ReadCpuTypeAttribute(type);
+        string? referenceNamespace = ReadCpuTypeRefAttribute(type);
+
+        if (cpuType is not null && referenceNamespace is not null)
+            throw new ShaderCompilerException($"Field '{field}' uses struct '{type.Name}', which cannot use both [CPUType] and [CPUTypeRef].");
+
+        if (referenceNamespace is not null)
+            return ($"global::{referenceNamespace}.{CSharpNames.Escape(type.Name)}", null, null);
+
+        if (cpuType is null)
+            throw new ShaderCompilerException($"Field '{field}' uses struct '{type.Name}', which is not marked [CPUType] or [CPUTypeRef].");
+
+        return ($"global::{CSharpNames.GpuNamespace}.{CSharpNames.Escape(cpuType.Name)}", null, cpuType.Name);
     }
 
     private static string MapEnum(string field, TypeReflection type)
