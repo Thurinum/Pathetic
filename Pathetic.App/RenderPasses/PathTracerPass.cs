@@ -33,6 +33,7 @@ public sealed class PathTracerPass(
             BvhNodeCount = ctx.Resources.GetElementCount(Gpu.Bindings.PathTracer.BvhNodes),
             DisplayNormals = debug.DisplayNormals ? 1u : 0u,
             SmoothShading = debug.SmoothShading ? 1u : 0u,
+            LightCount = ctx.Resources.GetElementCount(Gpu.Bindings.PathTracer.Lights),
         };
         ctx.Cmd.UpdateBuffer(buffer, 0, @params);
     }

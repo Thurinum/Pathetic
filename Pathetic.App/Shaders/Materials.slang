@@ -91,6 +91,13 @@ float SmithG(float alpha, float cosThetaI, float cosThetaO)
     return SmithG1(alpha, cosThetaI) * SmithG1(alpha, cosThetaO);
 }
 
+public bool IsIdeal(Material material)
+{
+    return material.Type == MaterialType.Mirror
+        || material.Type == MaterialType.Dielectric
+        || (material.Type == MaterialType.RoughConductor && material.Roughness < 1e-3);
+}
+
 public float3 Eval(Material material, float3 P, float3 n, float3 wo, float3 wi)
 {
     if (material.Type == MaterialType.Diffuse)
