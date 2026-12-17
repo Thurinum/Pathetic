@@ -10,7 +10,7 @@ public class PlaneComponent(SparseSet<Gpu.Plane> primitives, MaterialLibrary mat
 
     public float Width { get; set; } = 5.0f;
     public float Height { get; set; } = 5.0f;
-    public Material Material { get; set; } = Material.Default;
+    public Gpu.Material Material { get; set; } = Gpu.Material.Default;
 
     protected override void Setup()
     {

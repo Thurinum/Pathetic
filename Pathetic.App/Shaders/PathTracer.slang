@@ -149,31 +149,37 @@ float3 Trace(Ray ray, inout Rng rng)
         }
 
         Material material = materials[bestHit.MaterialId];
-        float3 albedo = material.Albedo.UnpackRgb();
-
         float3 shadingNormal = params.SmoothShading != 0 ? bestHit.NormalInterp : bestHit.Normal;
 
         if (params.DisplayNormals != 0)
             return 0.5 * (shadingNormal + 1.0);
 
+        float3 position = ray.Origin + bestHit.T * ray.Direction;
         if (dot(bestHit.NormalExt, -ray.Direction) > 0.0)
         {
-            float3 emission = material.Emission.UnpackRgb() * material.EmissionStrength;
-            light += weight * emission;
-            if (any(emission > 0.0))
+            float3 Le = material.Emission.UnpackRgb() * material.EmissionStrength;
+            light += weight * Le;
+            if (any(Le > 0.0))
             {
                 PROFILE_ADD(EmitterHits, 1);
             }
         }
 
-        if (all(albedo == 0.0))
+        float3 wo = -ray.Direction;
+        if (material.Type == MaterialType.Diffuse && all(material.Albedo.UnpackRgb() == 0.0))
         {
             PROFILE_ADD(Absorbed, 1);
             break;
         }
 
-        float3 newDirection = RandomBounceDirection(shadingNormal, rng);
-        weight *= albedo;
+        MaterialSample sample = Sample(material, position, shadingNormal, bestHit.NormalExt, wo, rng);
+        if (sample.Pdf <= 0.0 || all(sample.W == 0.0))
+        {
+            PROFILE_ADD(Absorbed, 1);
+            break;
+        }
+
+        weight *= sample.W;
 
         if (all(weight == 0.0))
             break;
@@ -186,8 +192,9 @@ float3 Trace(Ray ray, inout Rng rng)
             weight /= continuationProbability;
         }
 
-        ray.Origin += bestHit.T * ray.Direction + 1e-4 * bestHit.Normal;
-        ray.Direction = newDirection;
+        float side = dot(sample.Wi, bestHit.NormalExt) >= 0.0 ? 1.0 : -1.0;
+        ray.Origin = position + side * 1e-4 * bestHit.NormalExt;
+        ray.Direction = sample.Wi;
     }
     return light;
 }
