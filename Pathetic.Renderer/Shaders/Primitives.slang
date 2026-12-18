@@ -9,25 +9,75 @@ public enum PrimitiveType {
     None = 1000u,
 }
 
+public struct SurfaceSample
+{
+    public float3 Position;
+    public float3 Normal;
+    public float Area;
+    public uint MaterialId;
+}
+
+public interface ISurface
+{
+    float Area();
+    SurfaceSample Sample(float2 randomNumbers);
+}
+
 [CPUType]
-public struct Sphere
+public struct Sphere : ISurface
 {
     public float3 Center;
     public float Radius;
     public uint MaterialId;
+
+    public float Area()
+    {
+        return 4.0 * float.getPi() * Radius * Radius;
+    }
+
+    public SurfaceSample Sample(float2 randomNumbers)
+    {
+        float height = 1.0 - 2.0 * randomNumbers.x;
+        float radius = sqrt(max(0.0, 1.0 - height * height));
+        float angle = 2.0 * float.getPi() * randomNumbers.y;
+
+        SurfaceSample surface;
+        surface.Normal = float3(radius * cos(angle), radius * sin(angle), height);
+        surface.Position = Center + Radius * surface.Normal;
+        surface.Area = Area();
+        surface.MaterialId = MaterialId;
+        return surface;
+    }
 }
 
 [CPUType]
-public struct Plane
+public struct Plane : ISurface
 {
     public float3 Center;
     public float3 U;
     public float3 V;
     public uint MaterialId;
+
+    public float Area()
+    {
+        return 4.0 * length(cross(U, V));
+    }
+
+    public SurfaceSample Sample(float2 randomNumbers)
+    {
+        float2 planeCoordinates = 2.0 * randomNumbers - 1.0;
+
+        SurfaceSample surface;
+        surface.Normal = normalize(cross(U, V));
+        surface.Position = Center + planeCoordinates.x * U + planeCoordinates.y * V;
+        surface.Area = Area();
+        surface.MaterialId = MaterialId;
+        return surface;
+    }
 }
 
 [CPUType]
-public struct Triangle
+public struct Triangle : ISurface
 {
     public float3 V0;
     public float3 V1;
@@ -37,6 +87,31 @@ public struct Triangle
     public float3 N2;
     public uint MaterialId;
     public uint TransformId;
+
+    public float Area()
+    {
+        MeshTransform transform = meshTransforms[TransformId];
+        float3 firstEdge = TransformDirection(V1 - V0, transform.ForwardX, transform.ForwardY, transform.ForwardZ);
+        float3 secondEdge = TransformDirection(V2 - V0, transform.ForwardX, transform.ForwardY, transform.ForwardZ);
+        return 0.5 * length(cross(firstEdge, secondEdge));
+    }
+
+    public SurfaceSample Sample(float2 randomNumbers)
+    {
+        MeshTransform transform = meshTransforms[TransformId];
+        float rootX = sqrt(randomNumbers.x);
+        float weightV1 = randomNumbers.y * rootX;
+        float weightV2 = 1.0 - rootX;
+        float3 localPosition = (1.0 - weightV1 - weightV2) * V0 + weightV1 * V1 + weightV2 * V2;
+        float3 localNormal = normalize(cross(V1 - V0, V2 - V0));
+
+        SurfaceSample surface;
+        surface.Position = TransformDirection(localPosition, transform.ForwardX, transform.ForwardY, transform.ForwardZ) + transform.ForwardOffset;
+        surface.Normal = normalize(TransformDirection(localNormal, transform.NormalX, transform.NormalY, transform.NormalZ));
+        surface.Area = Area();
+        surface.MaterialId = MaterialId;
+        return surface;
+    }
 }
 
 [CPUType]
