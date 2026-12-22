@@ -18,7 +18,7 @@ public sealed class EditorRegistry(IServiceProvider services, EditorMenu menu)
             Editor editor = (Editor)ActivatorUtilities.CreateInstance(services, type);
 
             if (TargetType(type) is { } targetType)
-                editor.BindTarget(services.GetService(targetType));
+                editor.BindTarget(services.GetRequiredService(targetType));
 
             _editors.Add(editor);
 
@@ -33,7 +33,11 @@ public sealed class EditorRegistry(IServiceProvider services, EditorMenu menu)
     {
         foreach (Editor editor in _editors)
         {
-            editor.Scene = scene;
+            if (!ReferenceEquals(editor.Scene, scene))
+            {
+                editor.Scene = scene;
+                editor.OnSceneChanged();
+            }
 
             if (editor.MenuPath is { } path && menu.IsOpen(path))
                 editor.Draw();

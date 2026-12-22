@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,6 +11,43 @@ using Pathetic.SceneGraph;
 
 string? appPath = null;
 string? editorsPath = null;
+string? appAssemblyOption = null;
+List<(string Directory, AssemblyDependencyResolver Resolver)> resolvers = [];
+
+Assembly? ResolveAssembly(AssemblyLoadContext context, AssemblyName name)
+{
+    foreach ((string directory, AssemblyDependencyResolver resolver) in resolvers)
+    {
+        string? path = resolver.ResolveAssemblyToPath(name);
+
+        if (path is null && name.Name is not null)
+        {
+            string candidate = Path.Combine(directory, name.Name + ".dll");
+            if (File.Exists(candidate))
+                path = candidate;
+        }
+
+        if (path is not null)
+            return context.LoadFromAssemblyPath(path);
+    }
+
+    return null;
+}
+
+IntPtr ResolveUnmanagedDll(Assembly assembly, string name)
+{
+    foreach ((_, AssemblyDependencyResolver resolver) in resolvers)
+    {
+        string? path = resolver.ResolveUnmanagedDllToPath(name);
+        if (path is not null)
+            return NativeLibrary.Load(path);
+    }
+
+    return IntPtr.Zero;
+}
+
+AssemblyLoadContext.Default.Resolving += ResolveAssembly;
+AssemblyLoadContext.Default.ResolvingUnmanagedDll += ResolveUnmanagedDll;
 
 for (int i = 0; i < args.Length - 1; i++)
 {
@@ -21,12 +59,15 @@ for (int i = 0; i < args.Length - 1; i++)
         case "--editors":
             editorsPath = args[i + 1];
             break;
+        case "--assembly":
+            appAssemblyOption = args[i + 1];
+            break;
     }
 }
 
 if (appPath is null)
 {
-    Console.Error.WriteLine("Usage: Pathetic.Editor --app <game-output-directory> [--editors <editor-assemblies-directory>]");
+    Console.Error.WriteLine("Usage: Pathetic.Editor --app <game-output-directory> [--editors <editor-assemblies-directory>] [--assembly <name-or-path>]");
     return 1;
 }
 
@@ -39,16 +80,48 @@ if (!Directory.Exists(appPath))
     return 1;
 }
 
-string? appAssemblyPath = Directory.GetFiles(appPath, "*.runtimeconfig.json")
-    .Select(path => Path.Combine(appPath, Path.GetFileName(path)[..^".runtimeconfig.json".Length] + ".dll"))
-    .FirstOrDefault(File.Exists);
+string? appAssemblyPath;
 
-if (appAssemblyPath is null)
+if (appAssemblyOption is not null)
 {
-    Console.Error.WriteLine($"Could not find an application assembly in '{appPath}'.");
-    return 1;
+    string candidate = Path.IsPathRooted(appAssemblyOption)
+        ? appAssemblyOption
+        : Path.Combine(appPath, appAssemblyOption);
+
+    if (!candidate.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+        candidate += ".dll";
+
+    if (!File.Exists(candidate))
+    {
+        Console.Error.WriteLine($"Application assembly not found: '{Path.GetFullPath(candidate)}'.");
+        return 1;
+    }
+
+    appAssemblyPath = Path.GetFullPath(candidate);
+}
+else
+{
+    string[] candidates = [.. Directory.GetFiles(appPath, "*.runtimeconfig.json")
+        .OrderBy(static path => path, StringComparer.Ordinal)
+        .Select(path => Path.Combine(appPath, Path.GetFileName(path)[..^".runtimeconfig.json".Length] + ".dll"))
+        .Where(File.Exists)];
+
+    if (candidates.Length == 0)
+    {
+        Console.Error.WriteLine($"Could not find an application assembly in '{appPath}'.");
+        return 1;
+    }
+
+    if (candidates.Length > 1)
+    {
+        Console.Error.WriteLine($"Multiple application assemblies found in '{appPath}': {string.Join(", ", candidates.Select(Path.GetFileName))}. Pass --assembly <name-or-path> to choose one.");
+        return 1;
+    }
+
+    appAssemblyPath = candidates[0];
 }
 
+resolvers.Add((Path.GetDirectoryName(appAssemblyPath) ?? appPath, new AssemblyDependencyResolver(appAssemblyPath)));
 Assembly appAssembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(appAssemblyPath);
 IGameModule? module = appAssembly.GetTypes()
     .Where(type => typeof(IGameModule).IsAssignableFrom(type) && type is { IsAbstract: false, IsInterface: false })
@@ -84,6 +157,7 @@ if (!File.Exists(editorAssemblyPath))
     return 1;
 }
 
+resolvers.Add((Path.GetDirectoryName(editorAssemblyPath) ?? editorsPath, new AssemblyDependencyResolver(editorAssemblyPath)));
 Assembly editorAssembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(editorAssemblyPath);
 editorAssemblies.Add(editorAssembly);
 

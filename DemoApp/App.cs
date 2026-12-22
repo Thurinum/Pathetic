@@ -13,8 +13,7 @@ public sealed class App(
     {
         Scene scene = sceneManager.CreateScene();
 
-        if (drawUi is null)
-            sceneFactory.Populate(scene, sceneFactory.Definitions[0]);
+        sceneFactory.Populate(scene, sceneFactory.Definitions[0]);
 
         loop.Run(scene, drawUi);
     }

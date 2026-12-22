@@ -10,6 +10,8 @@ public abstract class Editor
     public abstract void Draw();
 
     internal virtual void BindTarget(object? target) { }
+
+    protected internal virtual void OnSceneChanged() { }
 }
 
 public abstract class Editor<T> : Editor where T : class

@@ -4,7 +4,7 @@ using DemoApp.Components.Camera;
 
 namespace Pathetic.App.Editor;
 
-public sealed class CameraEditor : Pathetic.Editor.Editor<CameraControls>
+public sealed class CameraEditor : Pathetic.Editor.Editor
 {
     private const float MaxElevation = 89.9f;
 

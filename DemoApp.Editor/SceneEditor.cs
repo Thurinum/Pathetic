@@ -14,13 +14,25 @@ public sealed class SceneEditor(SceneFactory sceneFactory) : Pathetic.Editor.Edi
 
     public override string MenuPath => "View/Scene";
 
-    public override void Draw()
+    protected override void OnSceneChanged()
     {
         if (Target is null || Scene is null)
             return;
 
-        if (_selected < 0)
+        if (Scene.Objects.Count == 0)
+        {
             Load(InitialSceneIndex);
+            return;
+        }
+
+        _selected = InitialSceneIndex;
+        _content = [.. Scene.Objects];
+    }
+
+    public override void Draw()
+    {
+        if (Target is null || Scene is null || _selected < 0)
+            return;
 
         IReadOnlyList<ISceneDefinition> definitions = sceneFactory.Definitions;
         if (!ImGui.Begin(WindowTitle))
