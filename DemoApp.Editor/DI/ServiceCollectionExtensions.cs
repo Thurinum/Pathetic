@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pathetic.Editor;
 
-namespace Pathetic.App.Editor.DI;
+namespace Pathetic.App.Editor;
 
 public static class ServiceCollectionExtensions
 {

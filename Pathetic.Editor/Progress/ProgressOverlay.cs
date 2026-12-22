@@ -1,7 +1,7 @@
 using System.Numerics;
 using ImGuiNET;
 
-namespace Pathetic.Editor;
+namespace Pathetic.Editor.Progress;
 
 public sealed class ProgressOverlay(SlowTaskService tasks)
 {

@@ -1,7 +1,7 @@
 <Project>
 
     <PropertyGroup>
-        <SlangRootDirectory>$(BaseIntermediateOutputPath)slang</SlangRootDirectory>
+        <SlangRootDirectory>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)slang</SlangRootDirectory>
         <SlangVariant Condition="'$(EnableProfiling)' == 'true'">profiled</SlangVariant>
         <SlangVariant Condition="'$(SlangVariant)' == ''">plain</SlangVariant>
         <SlangIntermediateDirectory>$(SlangRootDirectory)/$(SlangVariant)</SlangIntermediateDirectory>
@@ -44,20 +44,23 @@
         <CreateItem Include="@(SlangShaderDirectory->'%(FullPath)/**/*.slangh');@(SlangShaderImportDirectory->'%(FullPath)/**/*.slangh')">
             <Output TaskParameter="Include" ItemName="SlangShaderHeader" />
         </CreateItem>
+        <CreateItem Include="@(SlangShaderImportDirectory->'%(FullPath)/**/*.slang')">
+            <Output TaskParameter="Include" ItemName="SlangShaderImport" />
+        </CreateItem>
         <ItemGroup>
             <Compile Remove="@(SlangGeneratedSource)" />
             <SlangGeneratedSource Remove="@(SlangGeneratedSource)" />
             <SlangGeneratedSource Include="@(SlangShader->'$(SlangIntermediateDirectory)/gen/%(Filename).g.cs')" Visible="false" />
             <SlangGeneratedSource Include="$(SlangIntermediateDirectory)/gen/ShaderModuleRegistry.g.cs" Visible="false" />
             <Compile Include="@(SlangGeneratedSource)" />
-            <UpToDateCheckInput Include="@(SlangShader);@(SlangShaderHeader)" />
+            <UpToDateCheckInput Include="@(SlangShader);@(SlangShaderHeader);@(SlangShaderImport)" />
         </ItemGroup>
     </Target>
 
     <Target Name="CompileSlang"
             DependsOnTargets="ResolveSlangGenerator"
             Condition="'@(SlangShaderDirectory)' != ''"
-            Inputs="@(SlangShader);@(SlangShaderHeader);@(SlangGeneratorAssemblyItem)"
+            Inputs="@(SlangShader);@(SlangShaderHeader);@(SlangShaderImport);@(SlangGeneratorAssemblyItem)"
             Outputs="$(SlangIntermediateDirectory)/.stamp">
         <RemoveDir Directories="$(SlangIntermediateDirectory)" />
         <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;@(SlangGeneratorAssemblyItem)&quot; @(SlangShaderDirectory->'--shader-dirs &quot;%(FullPath)&quot;', ' ') @(SlangShaderImportDirectory->'--include-dirs &quot;%(FullPath)&quot;', ' ') --assembly-name &quot;$(AssemblyName)&quot; --out &quot;$(SlangIntermediateDirectory)&quot; $(SlangProfilingArgument)" />

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Pathetic.Editor.Progress;
 
 namespace Pathetic.Editor.DI;
 

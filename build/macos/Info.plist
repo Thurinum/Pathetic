@@ -9,7 +9,7 @@
     <key>CFBundleIdentifier</key>
     <string>com.thurinum.pathetic</string>
     <key>CFBundleExecutable</key>
-    <string>Pathetic.App</string>
+    <string>DemoApp</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleVersion</key>

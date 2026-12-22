@@ -1,4 +1,4 @@
-namespace Pathetic.Editor;
+namespace Pathetic.Editor.Progress;
 
 public delegate void SlowTaskValueGetter(ref int value);
 

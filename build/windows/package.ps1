@@ -6,7 +6,7 @@
     build/windows/package.ps1 -Version 1.2.3 -Runtime win-x64
 
     Output: artifacts/Pathetic-windows-x64.zip, containing a Pathetic folder with
-    Pathetic.App.exe and everything it needs (no .NET install required). Vulkan comes
+    DemoApp.exe and everything it needs (no .NET install required). Vulkan comes
     from the GPU driver.
 #>
 param(
@@ -30,7 +30,7 @@ foreach ($path in @($publish, $stage, $zip)) {
 }
 
 # Self-contained: the .NET runtime ships with the app, nothing to install.
-dotnet publish (Join-Path $root "Pathetic.App/Pathetic.App.csproj") `
+dotnet publish (Join-Path $root "DemoApp/DemoApp.csproj") `
     --configuration Release `
     --runtime $Runtime `
     --self-contained true `

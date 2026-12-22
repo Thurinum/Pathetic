@@ -27,17 +27,39 @@ for (int i = 0; i < args.Length - 1; i++)
 if (appPath is null)
 {
     Console.Error.WriteLine("Usage: Pathetic.Editor --app <game-output-directory> [--editors <editor-assemblies-directory>]");
-    return;
+    return 1;
 }
 
 appPath = Path.GetFullPath(appPath);
 editorsPath = Path.GetFullPath(editorsPath ?? appPath);
 
-Assembly appAssembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(appPath, "DemoApp.dll"));
-IGameModule module = appAssembly.GetTypes()
+if (!Directory.Exists(appPath))
+{
+    Console.Error.WriteLine($"Game output directory not found: '{appPath}'.");
+    return 1;
+}
+
+string? appAssemblyPath = Directory.GetFiles(appPath, "*.runtimeconfig.json")
+    .Select(path => Path.Combine(appPath, Path.GetFileName(path)[..^".runtimeconfig.json".Length] + ".dll"))
+    .FirstOrDefault(File.Exists);
+
+if (appAssemblyPath is null)
+{
+    Console.Error.WriteLine($"Could not find an application assembly in '{appPath}'.");
+    return 1;
+}
+
+Assembly appAssembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(appAssemblyPath);
+IGameModule? module = appAssembly.GetTypes()
     .Where(type => typeof(IGameModule).IsAssignableFrom(type) && type is { IsAbstract: false, IsInterface: false })
     .Select(type => (IGameModule)Activator.CreateInstance(type)!)
-    .First();
+    .FirstOrDefault();
+
+if (module is null)
+{
+    Console.Error.WriteLine($"Assembly '{appAssembly.GetName().Name}' contains no {nameof(IGameModule)} implementation.");
+    return 1;
+}
 
 var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
 {
@@ -56,22 +78,36 @@ builder.Services.AddEditor();
 List<Assembly> editorAssemblies = [];
 
 string editorAssemblyPath = Path.Combine(editorsPath, $"{appAssembly.GetName().Name}.Editor.dll");
-if (File.Exists(editorAssemblyPath))
+if (!File.Exists(editorAssemblyPath))
 {
-    Assembly editorAssembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(editorAssemblyPath);
-    editorAssemblies.Add(editorAssembly);
+    Console.Error.WriteLine($"Editor assembly not found: '{editorAssemblyPath}'. Pass --editors <directory> containing '{appAssembly.GetName().Name}.Editor.dll'.");
+    return 1;
+}
 
-    foreach (Type type in editorAssembly.GetTypes().Where(type => typeof(IEditorModule).IsAssignableFrom(type) && type is { IsAbstract: false, IsInterface: false }))
-        ((IEditorModule)Activator.CreateInstance(type)!).ConfigureServices(builder.Services);
+Assembly editorAssembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(editorAssemblyPath);
+editorAssemblies.Add(editorAssembly);
+
+int editorModuleCount = 0;
+
+foreach (Type type in editorAssembly.GetTypes().Where(type => typeof(IEditorModule).IsAssignableFrom(type) && type is { IsAbstract: false, IsInterface: false }))
+{
+    ((IEditorModule)Activator.CreateInstance(type)!).ConfigureServices(builder.Services);
+    editorModuleCount++;
+}
+
+if (editorModuleCount == 0)
+{
+    Console.Error.WriteLine($"Editor assembly '{editorAssemblyPath}' contains no {nameof(IEditorModule)} implementation.");
+    return 1;
 }
 
 using var host = builder.Build();
 
 EditorHost editor = host.Services.GetRequiredService<EditorHost>();
-foreach (Assembly editorAssembly in editorAssemblies)
-    editor.Register(editorAssembly);
+foreach (Assembly assembly in editorAssemblies)
+    editor.Register(assembly);
 
 await host.StartAsync();
 module.Run(host.Services, editor.Draw);
 await host.StopAsync();
-return;
+return 0;

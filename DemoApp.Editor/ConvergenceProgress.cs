@@ -1,5 +1,6 @@
 using DemoApp.RenderPasses;
 using Pathetic.Editor;
+using Pathetic.Editor.Progress;
 
 namespace Pathetic.App.Editor;
 

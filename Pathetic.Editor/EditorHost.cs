@@ -1,5 +1,6 @@
 using System.Reflection;
 using NeoVeldrid;
+using Pathetic.Editor.Progress;
 using Pathetic.Renderer;
 using Pathetic.SceneGraph.Scenes;
 

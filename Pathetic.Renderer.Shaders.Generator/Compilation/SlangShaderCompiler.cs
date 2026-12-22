@@ -30,12 +30,23 @@ internal static class SlangShaderCompiler
             modules.Add(SlangReflectionMapper.ReadModule(session, source, module, pipeline));
         }
 
-        ValidateGpuDeclarations(modules);
+        HashSet<string> enumNames = new(StringComparer.Ordinal);
+
+        for (int i = 0; i < session.GetLoadedModuleCount(); i++)
+            SlangReflectionMapper.CollectTopLevelEnumNames(session.GetLoadedModule(i), enumNames);
+
+        foreach (ModuleModel module in modules)
+        {
+            foreach (EnumModel enumModel in module.Enums)
+                enumNames.Add(enumModel.Name);
+        }
+
+        ValidateGpuDeclarations(modules, enumNames);
 
         return new ShaderCompilationResult(modules, spirvByModule);
     }
 
-    private static void ValidateGpuDeclarations(IReadOnlyList<ModuleModel> modules)
+    private static void ValidateGpuDeclarations(IReadOnlyList<ModuleModel> modules, HashSet<string> enumNames)
     {
         HashSet<string> names = new(StringComparer.Ordinal);
 
@@ -45,6 +56,12 @@ internal static class SlangShaderCompiler
             {
                 if (!names.Add(type.Name))
                     throw new ShaderCompilerException($"Two [CPUType] declarations emit '{type.Name}'; give one an explicit name with [CPUType(\"...\")].");
+
+                foreach (FieldModel field in type.Fields)
+                {
+                    if (field.EnumName is { } enumName && !enumNames.Contains(enumName))
+                        throw new ShaderCompilerException($"Field '{type.Name}.{field.Name}' uses enum '{enumName}', which is not declared at module scope; move it out of a namespace so C# can be generated for it.");
+                }
             }
 
             foreach (EnumModel enumModel in module.Enums)

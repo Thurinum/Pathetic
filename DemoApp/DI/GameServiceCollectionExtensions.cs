@@ -5,7 +5,7 @@ using DemoApp.Scenes;
 using DemoApp.Scenes.Catalog;
 using Microsoft.Extensions.DependencyInjection;
 using DemoApp.Scenes.DI;
-using Pathetic.Input;
+using Pathetic.Input.DI;
 using Pathetic.Profiling.DI;
 using Pathetic.Renderer;
 using Pathetic.Renderer.DI;

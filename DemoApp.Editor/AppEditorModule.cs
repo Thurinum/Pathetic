@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Pathetic.App.Editor.DI;
 using Pathetic.Editor;
 
 namespace Pathetic.App.Editor;

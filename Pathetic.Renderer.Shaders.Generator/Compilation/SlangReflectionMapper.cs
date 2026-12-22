@@ -34,6 +34,15 @@ internal static class SlangReflectionMapper
         [4] = "global::System.Numerics.Vector4",
     };
 
+    public static void CollectTopLevelEnumNames(Module module, HashSet<string> names)
+    {
+        foreach (DeclReflection declaration in module.GetModuleReflection().Children)
+        {
+            if (declaration.Kind == SlangEnumDeclKind && !string.IsNullOrWhiteSpace(declaration.Name))
+                names.Add(declaration.Name);
+        }
+    }
+
     public static ModuleModel ReadModule(Session session, ShaderSource source, Module module, PipelineModel? pipeline)
     {
         List<ResourceBinding> bindings = [];

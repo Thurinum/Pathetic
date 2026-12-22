@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Pathetic.Input;
+namespace Pathetic.Input.DI;
 
 public static class ServiceCollectionExtensions
 {
