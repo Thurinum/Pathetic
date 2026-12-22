@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Options;
 using NeoVeldrid;
 using Pathetic.Renderer.Graph;
 using Pathetic.Renderer.Resources;
@@ -6,7 +5,6 @@ using Pathetic.Renderer.Resources;
 namespace DemoApp.RenderPasses;
 
 public sealed class PathTracerPass(
-    IOptions<PathTracerOptions> options,
     ConvergenceController convergence,
     RenderDebugSettings debug) : RenderPass
 {
@@ -29,7 +27,6 @@ public sealed class PathTracerPass(
             SphereCount = ctx.Resources.GetElementCount(Gpu.Bindings.PathTracer.Spheres),
             TriangleCount = ctx.Resources.GetElementCount(Gpu.Bindings.PathTracer.Triangles),
             SamplesPerPixel = plan.SamplesPerPixel,
-            MaxBounces = options.Value.MaxBounces,
             BvhNodeCount = ctx.Resources.GetElementCount(Gpu.Bindings.PathTracer.BvhNodes),
             DisplayNormals = debug.DisplayNormals ? 1u : 0u,
             SmoothShading = debug.SmoothShading ? 1u : 0u,

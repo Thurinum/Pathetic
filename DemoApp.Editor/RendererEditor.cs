@@ -57,16 +57,6 @@ public sealed class RendererEditor(
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip("Samples per pixel for a still frame (max 64)");
 
-        int maxBounces = (int)Math.Clamp(pathTracer.Value.MaxBounces, 1u, 67u);
-        if (ImGui.DragInt("Max Bounces", ref maxBounces, 1.0f, 1, 67))
-        {
-            pathTracer.Value.MaxBounces = (uint)maxBounces;
-            convergence.Invalidate();
-        }
-
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Maximum number of path segments per sample");
-
         bool displayNormals = debug.DisplayNormals;
         if (ImGui.Checkbox("Display Normals", ref displayNormals))
             debug.DisplayNormals = displayNormals;

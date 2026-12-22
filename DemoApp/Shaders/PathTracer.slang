@@ -21,7 +21,6 @@ struct Params
     uint SphereCount;
     uint TriangleCount;
     uint SamplesPerPixel;
-    uint MaxBounces;
     uint BvhNodeCount;
     uint DisplayNormals;
     uint SmoothShading;
@@ -220,7 +219,7 @@ float3 Trace(Ray ray, inout Rng rng)
 
     PreviousBounce previousBounce = PreviousBounce.Camera();
 
-    for (uint bounce = 0; bounce < params.MaxBounces; ++bounce)
+    for (uint bounce = 0; ; ++bounce)
     {
         PROFILE_RAY(bounce);
         HitResult bestHit = TraceBvh(ray, 1e30, false);
