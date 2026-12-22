@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Pathetic (Profiling)" type="ShConfigurationType">
-    <option name="SCRIPT_TEXT" value="dotnet run --project Pathetic.App/Pathetic.App.csproj --property:EnableProfiling=true" />
+  <configuration default="false" name="App (Profiling)" type="ShConfigurationType">
+    <option name="SCRIPT_TEXT" value="dotnet run --project DemoApp/DemoApp.csproj --property:EnableProfiling=true -- --Profiler:TraceFile=artifacts/app-trace.json" />
     <option name="INDEPENDENT_SCRIPT_PATH" value="true" />
     <option name="SCRIPT_PATH" value="" />
     <option name="SCRIPT_OPTIONS" value="" />

@@ -15,7 +15,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Pathetic.Renderer.Shaders\Pathetic.Renderer.Shaders.csproj" />
+        <SlangShaderDirectory Include="Shaders" />
         <ProjectReference Include="..\Pathetic.Renderer\Pathetic.Renderer.csproj" />
         <ProjectReference Include="..\Pathetic.SceneGraph\Pathetic.SceneGraph.csproj" />
     </ItemGroup>

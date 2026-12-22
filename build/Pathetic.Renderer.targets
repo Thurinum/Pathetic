@@ -1,0 +1,87 @@
+<Project>
+
+    <PropertyGroup>
+        <SlangRootDirectory>$(BaseIntermediateOutputPath)slang</SlangRootDirectory>
+        <SlangVariant Condition="'$(EnableProfiling)' == 'true'">profiled</SlangVariant>
+        <SlangVariant Condition="'$(SlangVariant)' == ''">plain</SlangVariant>
+        <SlangIntermediateDirectory>$(SlangRootDirectory)/$(SlangVariant)</SlangIntermediateDirectory>
+        <SlangProfilingArgument Condition="'$(EnableProfiling)' == 'true'">--profile-counters</SlangProfilingArgument>
+        <SlangGeneratorProject Condition="'$(SlangGeneratorProject)' == '' and Exists('$(MSBuildThisFileDirectory)../Pathetic.Renderer.Shaders.Generator/Pathetic.Renderer.Shaders.Generator.csproj')">$(MSBuildThisFileDirectory)../Pathetic.Renderer.Shaders.Generator/Pathetic.Renderer.Shaders.Generator.csproj</SlangGeneratorProject>
+        <SlangGeneratorAssembly Condition="'$(SlangGeneratorAssembly)' == '' and Exists('$(MSBuildThisFileDirectory)../tools/slang/Pathetic.Renderer.Shaders.Generator.dll')">$(MSBuildThisFileDirectory)../tools/slang/Pathetic.Renderer.Shaders.Generator.dll</SlangGeneratorAssembly>
+        <SlangGeneratorGlobalPropertiesToRemove>RuntimeIdentifier;SelfContained;PublishSingleFile;PublishTrimmed;PublishAot;PublishReadyToRun;PublishSelfContained;PublishRuntimeIdentifier</SlangGeneratorGlobalPropertiesToRemove>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'@(SlangShaderDirectory)' != ''">
+        <SlangShaderImportDirectory Include="$(MSBuildThisFileDirectory)../Pathetic.Renderer/Shaders" Condition="Exists('$(MSBuildThisFileDirectory)../Pathetic.Renderer/Shaders')" />
+        <SlangShaderImportDirectory Include="$(MSBuildThisFileDirectory)../shaders" Condition="Exists('$(MSBuildThisFileDirectory)../shaders')" />
+
+        <SlangGeneratedSource Include="$(SlangIntermediateDirectory)/gen/**/*.g.cs" Visible="false" />
+        <Compile Include="@(SlangGeneratedSource)" />
+
+        <ProjectReference Include="$(SlangGeneratorProject)"
+                          ReferenceOutputAssembly="false"
+                          Private="false"
+                          PrivateAssets="all"
+                          Condition="'$(SlangGeneratorProject)' != '' and '$(SlangGeneratorAssembly)' == ''"
+                          GlobalPropertiesToRemove="$(SlangGeneratorGlobalPropertiesToRemove)" />
+        <SlangGeneratorAssemblyItem Include="$(SlangGeneratorAssembly)" Condition="'$(SlangGeneratorAssembly)' != ''" />
+    </ItemGroup>
+
+    <Target Name="ResolveSlangGenerator"
+            DependsOnTargets="ResolveProjectReferences"
+            Condition="'@(SlangShaderDirectory)' != ''">
+        <MSBuild Projects="$(SlangGeneratorProject)"
+                 Targets="GetTargetPath"
+                 Condition="'$(SlangGeneratorAssembly)' == '' and '$(SlangGeneratorProject)' != ''"
+                 RemoveProperties="$(SlangGeneratorGlobalPropertiesToRemove)">
+            <Output TaskParameter="TargetOutputs" ItemName="SlangGeneratorAssemblyItem" />
+        </MSBuild>
+        <Error Condition="'@(SlangGeneratorAssemblyItem)' == ''"
+               Text="Pathetic shader compilation could not locate the Slang generator. Set SlangGeneratorAssembly or SlangGeneratorProject." />
+        <CreateItem Include="@(SlangShaderDirectory->'%(FullPath)/**/*.slang')">
+            <Output TaskParameter="Include" ItemName="SlangShader" />
+        </CreateItem>
+        <CreateItem Include="@(SlangShaderDirectory->'%(FullPath)/**/*.slangh');@(SlangShaderImportDirectory->'%(FullPath)/**/*.slangh')">
+            <Output TaskParameter="Include" ItemName="SlangShaderHeader" />
+        </CreateItem>
+        <ItemGroup>
+            <Compile Remove="@(SlangGeneratedSource)" />
+            <SlangGeneratedSource Remove="@(SlangGeneratedSource)" />
+            <SlangGeneratedSource Include="@(SlangShader->'$(SlangIntermediateDirectory)/gen/%(Filename).g.cs')" Visible="false" />
+            <SlangGeneratedSource Include="$(SlangIntermediateDirectory)/gen/ShaderModuleRegistry.g.cs" Visible="false" />
+            <Compile Include="@(SlangGeneratedSource)" />
+            <UpToDateCheckInput Include="@(SlangShader);@(SlangShaderHeader)" />
+        </ItemGroup>
+    </Target>
+
+    <Target Name="CompileSlang"
+            DependsOnTargets="ResolveSlangGenerator"
+            Condition="'@(SlangShaderDirectory)' != ''"
+            Inputs="@(SlangShader);@(SlangShaderHeader);@(SlangGeneratorAssemblyItem)"
+            Outputs="$(SlangIntermediateDirectory)/.stamp">
+        <RemoveDir Directories="$(SlangIntermediateDirectory)" />
+        <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;@(SlangGeneratorAssemblyItem)&quot; @(SlangShaderDirectory->'--shader-dirs &quot;%(FullPath)&quot;', ' ') @(SlangShaderImportDirectory->'--include-dirs &quot;%(FullPath)&quot;', ' ') --assembly-name &quot;$(AssemblyName)&quot; --out &quot;$(SlangIntermediateDirectory)&quot; $(SlangProfilingArgument)" />
+        <Touch Files="$(SlangIntermediateDirectory)/.stamp" AlwaysCreate="true" />
+    </Target>
+
+    <Target Name="EmbedSlangSpirv"
+            BeforeTargets="PrepareResources"
+            DependsOnTargets="CompileSlang"
+            Condition="'@(SlangShaderDirectory)' != ''">
+        <ItemGroup>
+            <_SlangSpirv Include="$(SlangIntermediateDirectory)/*.spv" />
+            <EmbeddedResource Include="@(_SlangSpirv)">
+                <LogicalName>Pathetic.Renderer.Shaders.%(Filename).spv</LogicalName>
+                <Type>Non-Resx</Type>
+                <WithCulture>false</WithCulture>
+            </EmbeddedResource>
+        </ItemGroup>
+    </Target>
+
+    <Target Name="CleanSlang"
+            AfterTargets="Clean"
+            Condition="Exists('$(SlangRootDirectory)')">
+        <RemoveDir Directories="$(SlangRootDirectory)" />
+    </Target>
+
+</Project>

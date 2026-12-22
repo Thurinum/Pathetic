@@ -8,9 +8,10 @@ namespace Pathetic.Renderer.Shaders.Generator.Compilation;
 
 internal static class SlangShaderCompiler
 {
-    public static ShaderCompilationResult Compile(ShaderSourceSet sources, bool profileCounters)
+    public static ShaderCompilationResult Compile(ShaderSourceSet sources, IReadOnlyList<string> includeDirectories, bool profileCounters)
     {
-        Session session = CreateSession(sources.Directories, profileCounters);
+        List<string> searchPaths = [.. sources.Directories, .. includeDirectories];
+        Session session = CreateSession(searchPaths, profileCounters);
 
         List<ModuleModel> modules = [];
         Dictionary<string, byte[]> spirvByModule = new(StringComparer.Ordinal);
@@ -37,7 +38,6 @@ internal static class SlangShaderCompiler
     private static void ValidateGpuDeclarations(IReadOnlyList<ModuleModel> modules)
     {
         HashSet<string> names = new(StringComparer.Ordinal);
-        HashSet<string> enumNames = new(StringComparer.Ordinal);
 
         foreach (ModuleModel module in modules)
         {
@@ -51,20 +51,6 @@ internal static class SlangShaderCompiler
             {
                 if (!names.Add(enumModel.Name))
                     throw new ShaderCompilerException($"Enum '{enumModel.Name}' collides with another generated GPU declaration; rename one of them.");
-
-                enumNames.Add(enumModel.Name);
-            }
-        }
-
-        foreach (ModuleModel module in modules)
-        {
-            foreach (TypeModel type in module.Types)
-            {
-                foreach (FieldModel field in type.Fields)
-                {
-                    if (field.EnumName is { } enumName && !enumNames.Contains(enumName))
-                        throw new ShaderCompilerException($"Field '{type.Name}.{field.Name}' uses enum '{enumName}', which is not declared at module scope; move it out of a namespace so C# can be generated for it.");
-                }
             }
         }
     }

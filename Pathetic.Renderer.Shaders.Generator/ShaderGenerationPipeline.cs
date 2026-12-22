@@ -10,8 +10,8 @@ internal static class ShaderGenerationPipeline
     public static void Run(ShaderGenerationOptions options)
     {
         ShaderSourceSet sources = ShaderSourceDiscovery.Discover(options.ShaderDirectories);
-        ShaderCompilationResult result = SlangShaderCompiler.Compile(sources, options.ProfileCounters);
-        GeneratedSources generated = CSharpSourceEmitter.Emit(result.Modules);
+        ShaderCompilationResult result = SlangShaderCompiler.Compile(sources, options.IncludeDirectories, options.ProfileCounters);
+        GeneratedSources generated = CSharpSourceEmitter.Emit(result.Modules, options.AssemblyName);
 
         ShaderArtifactWriter.Write(options.OutputDirectory, result, generated);
 

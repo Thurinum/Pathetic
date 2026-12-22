@@ -21,7 +21,7 @@ internal static class ShaderArtifactWriter
         foreach ((string moduleName, string source) in generated.SourceByModule)
             File.WriteAllText(Path.Combine(codeDir, moduleName + ".g.cs"), source, Utf8WithBom);
 
-        File.WriteAllText(Path.Combine(codeDir, "ShaderModules.g.cs"), generated.Registry, Utf8WithBom);
+        File.WriteAllText(Path.Combine(codeDir, "ShaderModuleRegistry.g.cs"), generated.Registry, Utf8WithBom);
     }
 
     private static void WriteSpirv(string outDir, ShaderCompilationResult result)

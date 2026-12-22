@@ -14,6 +14,7 @@ internal sealed class ChromeTraceWriter : IDisposable
     private readonly Utf8JsonWriter _json;
     private readonly DateTime _origin = DateTime.UtcNow;
     private readonly Lock _gate = new();
+    private bool _disposed;
 
     public ChromeTraceWriter(string path)
     {
@@ -34,6 +35,9 @@ internal sealed class ChromeTraceWriter : IDisposable
 
         lock (_gate)
         {
+            if (_disposed)
+                return;
+
             _json.WriteStartObject();
             _json.WriteString("name", span.OperationName);
             _json.WriteString("cat", isGpu ? "gpu" : "cpu");
@@ -52,6 +56,10 @@ internal sealed class ChromeTraceWriter : IDisposable
     {
         lock (_gate)
         {
+            if (_disposed)
+                return;
+
+            _disposed = true;
             _json.WriteEndArray();
             _json.Dispose();
             _file.Dispose();

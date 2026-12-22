@@ -1,0 +1,17 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Editor (Profiling)" type="ShConfigurationType">
+    <option name="SCRIPT_TEXT" value="dotnet build Pathetic.slnx --property:EnableProfiling=true; dotnet run --project Pathetic.Editor/Pathetic.Editor.csproj --no-build --property:EnableProfiling=true -- --app &quot;DemoApp/bin/Debug/net11.0/win-x64&quot; --editors &quot;DemoApp.Editor/bin/Debug/net11.0&quot; --Profiler:TraceFile=artifacts/editor-trace.json" />
+    <option name="INDEPENDENT_SCRIPT_PATH" value="true" />
+    <option name="SCRIPT_PATH" value="" />
+    <option name="SCRIPT_OPTIONS" value="" />
+    <option name="INDEPENDENT_SCRIPT_WORKING_DIRECTORY" value="true" />
+    <option name="SCRIPT_WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="INDEPENDENT_INTERPRETER_PATH" value="true" />
+    <option name="INTERPRETER_PATH" value="powershell.exe" />
+    <option name="INTERPRETER_OPTIONS" value="" />
+    <option name="EXECUTE_IN_TERMINAL" value="true" />
+    <option name="EXECUTE_SCRIPT_FILE" value="false" />
+    <envs />
+    <method v="2" />
+  </configuration>
+</component>

@@ -13,9 +13,12 @@ public sealed class PrecompiledShaderLibrary
 {
     public const string EntryPointName = "main";
 
+    private readonly ShaderModuleCatalog _catalog = new();
+
     public CompiledShader LoadComputeShader(string moduleName)
     {
-        ShaderModule module = ShaderModules.Get(moduleName);
+        ShaderModuleRegistration registration = _catalog.Get(moduleName);
+        ShaderModule module = registration.Module;
 
         List<ShaderBinding> bindings = [];
 
@@ -33,14 +36,15 @@ public sealed class PrecompiledShaderLibrary
             : a.Slot.CompareTo(b.Slot));
 
         return new CompiledShader(
-            LoadSpirv(module),
+            LoadSpirv(registration),
             new UIntVector3(module.GroupSizeX, module.GroupSizeY, module.GroupSizeZ),
             bindings);
     }
 
-    private static byte[] LoadSpirv(ShaderModule module)
+    private static byte[] LoadSpirv(ShaderModuleRegistration registration)
     {
-        using Stream stream = typeof(ShaderModule).Assembly.GetManifestResourceStream(module.SpirvResourceName)
+        ShaderModule module = registration.Module;
+        using Stream stream = registration.Assembly.GetManifestResourceStream(module.SpirvResourceName)
             ?? throw new InvalidOperationException($"Shader module '{module.Name}' is missing its embedded SPIR-V resource '{module.SpirvResourceName}'.");
 
         using MemoryStream buffer = new();
