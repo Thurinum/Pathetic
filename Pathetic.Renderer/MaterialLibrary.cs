@@ -2,12 +2,12 @@ using Pathetic.Renderer.Buffers;
 
 namespace Pathetic.Renderer;
 
-public sealed class MaterialLibrary(StructuredBuffer<Material> materials)
+public sealed class MaterialLibrary(StructuredBuffer<Gpu.Material> materials)
 {
-    private readonly Dictionary<Material, uint> _ids = [];
+    private readonly Dictionary<Gpu.Material, uint> _ids = [];
 
     // TODO: materials are never evicted; animating a Material leaks one buffer entry per value.
-    public uint GetOrAdd(Material material)
+    public uint GetOrAdd(Gpu.Material material)
     {
         if (_ids.TryGetValue(material, out uint id))
             return id;

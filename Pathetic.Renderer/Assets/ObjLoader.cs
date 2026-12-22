@@ -7,7 +7,7 @@ using File = System.IO.File;
 
 namespace Pathetic.Renderer.Assets;
 
-public sealed record MeshAsset(MeshTriangle[] Triangles, Material Material);
+public sealed record MeshAsset(MeshTriangle[] Triangles, Gpu.Material Material);
 
 public readonly record struct MeshTriangle(Vector3 V0, Vector3 V1, Vector3 V2, Vector3 N0, Vector3 N1, Vector3 N2);
 
@@ -56,7 +56,7 @@ public sealed class ObjLoader(ILogger<ObjLoader> logger, ContentRoot contentRoot
             var triangles = new List<MeshTriangle>();
             CollectTriangles(scene, scene->MRootNode, Matrix4x4.Identity, triangles);
 
-            Material material = Material.Default;
+            Gpu.Material material = Gpu.Material.Default;
 
             if (ReadDiffuse(assimp, scene) is { } albedo)
                 material = material with { Albedo = albedo };

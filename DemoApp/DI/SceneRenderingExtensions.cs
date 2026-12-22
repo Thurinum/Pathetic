@@ -1,5 +1,6 @@
 using DemoApp.Bvh;
 using DemoApp.Components.Camera;
+using DemoApp.Lighting;
 using DemoApp.MeshTransforms;
 using Microsoft.Extensions.DependencyInjection;
 using Pathetic.Renderer;
@@ -20,7 +21,7 @@ public static class SceneRenderingExtensions
             services.AddStructuredBuffer<Gpu.Plane>(Gpu.Bindings.PathTracer.Planes, sparseStorage: true);
             services.AddStructuredBuffer<Gpu.Triangle>(Gpu.Bindings.PathTracer.Triangles, sparseStorage: true);
             services.AddStructuredBuffer<Gpu.MeshTransform>(Gpu.Bindings.Primitives.MeshTransforms);
-            services.AddStructuredBuffer<Material>(Gpu.Bindings.PathTracer.Materials);
+            services.AddStructuredBuffer<Gpu.Material>(Gpu.Bindings.PathTracer.Materials);
             services.AddSingleton<MaterialLibrary>();
             services.AddSingleton<MeshTransformLibrary>();
             services.AddSingleton<ObjLoader>();
@@ -29,6 +30,9 @@ public static class SceneRenderingExtensions
             services.AddSingleton<SceneBvh>();
             services.AddBvhUploader<Gpu.BvhNode>(Gpu.Bindings.PathTracer.BvhNodes, scene => scene.Nodes);
             services.AddBvhUploader<Gpu.BvhPrimitiveRef>(Gpu.Bindings.PathTracer.BvhPrimitiveRefs, scene => scene.PrimitiveRefs);
+            services.AddSingleton<IResourceUploader>(sp => new LightBufferUploader(
+                Gpu.Bindings.PathTracer.Lights,
+                ActivatorUtilities.CreateInstance<SceneLights>(sp)));
 
             return services;
         }

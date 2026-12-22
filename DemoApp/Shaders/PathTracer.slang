@@ -4,6 +4,7 @@ import CPUType;
 
 import Primitives;
 import Materials;
+import Lighting;
 import Camera;
 import Random;
 import Accumulation;
@@ -24,6 +25,7 @@ struct Params
     uint BvhNodeCount;
     uint DisplayNormals;
     uint SmoothShading;
+    uint LightCount;
 }
 
 struct BvhStackEntry
@@ -41,14 +43,15 @@ StructuredBuffer<Material> materials;
 ConstantBuffer<Params> params;
 StructuredBuffer<BvhNode> bvhNodes;
 StructuredBuffer<BvhPrimitiveRef> bvhPrimitiveRefs;
+StructuredBuffer<BvhPrimitiveRef> lights;
 
-public HitResult TraceBvh(Ray ray)
+public HitResult TraceBvh(Ray ray, float maxDistance, bool anyHit)
 {
     if (params.BvhNodeCount == 0)
         return HitResult.Miss();
 
     HitResult bestHit = HitResult.Miss();
-    float bestT = 1e30;
+    float bestT = maxDistance;
 
     // Check if there is an intersection with the BVH at all
     BvhIntersection rootIntersection = bvhNodes[BvhNode.Root].Intersects(ray, 1e-4, bestT);
@@ -101,6 +104,9 @@ public HitResult TraceBvh(Ray ray)
                     bestT = hit.T;
                     bestHit = hit;
                     bestHit.Index = primitive.Index;
+
+                    if (anyHit)
+                        return bestHit;
                 }
             }
 
@@ -131,15 +137,93 @@ public HitResult TraceBvh(Ray ray)
     return bestHit;
 }
 
+SurfaceSample SamplePrimitive(PrimitiveType primitiveType, uint primitiveIndex, float2 randomNumbers)
+{
+    switch (primitiveType)
+    {
+        case PrimitiveType.Sphere:
+            return spheres[primitiveIndex].Sample(randomNumbers);
+        case PrimitiveType.Plane:
+            return planes[primitiveIndex].Sample(randomNumbers);
+        case PrimitiveType.Triangle:
+            return triangles[primitiveIndex].Sample(randomNumbers);
+        default:
+            return {};
+    }
+}
+
+float PrimitiveArea(PrimitiveType primitiveType, uint primitiveIndex)
+{
+    return SamplePrimitive(primitiveType, primitiveIndex, 0.0).Area;
+}
+
+SurfaceSample SampleLight(inout Rng rng)
+{
+    uint lightSelection = min((uint)(rng.Next() * params.LightCount), params.LightCount - 1);
+    BvhPrimitiveRef light = lights[lightSelection];
+    return SamplePrimitive(light.Type, light.Index, float2(rng.Next(), rng.Next()));
+}
+
+bool IsOccluded(float3 origin, float3 target)
+{
+    float3 toTarget = target - origin;
+    float distance = length(toTarget);
+    Ray ray = { origin, toTarget / distance };
+    return TraceBvh(ray, distance - 1e-3, true).IsHit();
+}
+
+float3 EstimateDirectLight(Material material, float3 position, float3 shadingNormal, float3 geometricNormal, float3 outgoingDirection, inout Rng rng)
+{
+    SurfaceSample lightPoint = SampleLight(rng);
+
+    float3 toLight = lightPoint.Position - position;
+    float distanceSquared = dot(toLight, toLight);
+    float3 incomingDirection = toLight * rsqrt(distanceSquared);
+    float cosLight = dot(lightPoint.Normal, -incomingDirection);
+    if (cosLight <= 0.0)
+        return 0.0;
+
+    if (dot(incomingDirection, geometricNormal) * dot(outgoingDirection, geometricNormal) <= 0.0)
+        return 0.0;
+
+    float3 reflectance = Eval(material, position, shadingNormal, outgoingDirection, incomingDirection);
+    if (all(reflectance == 0.0))
+        return 0.0;
+
+    float offsetSide = dot(incomingDirection, geometricNormal) >= 0.0 ? 1.0 : -1.0;
+    if (IsOccluded(position + offsetSide * 1e-4 * geometricNormal, lightPoint.Position))
+        return 0.0;
+
+    float lightPdf = LightSolidAnglePdf(distanceSquared, cosLight, lightPoint.Area, params.LightCount);
+    float materialPdf = Pdf(material, position, shadingNormal, outgoingDirection, incomingDirection);
+    float3 emittedRadiance = EmittedRadiance(materials[lightPoint.MaterialId]);
+    float cosSurface = max(0.0, dot(shadingNormal, incomingDirection));
+    return PowerHeuristic(lightPdf, materialPdf) * emittedRadiance * reflectance * cosSurface / lightPdf;
+}
+
+float EmissionMisWeight(PreviousBounce previousBounce, float3 position, HitResult hit, float3 incomingRayDirection)
+{
+    if (!previousBounce.CompetesWithLightSampling())
+        return 1.0;
+
+    float3 toLight = position - previousBounce.Position;
+    float cosLight = dot(hit.NormalExt, -incomingRayDirection);
+    float lightArea = PrimitiveArea(hit.Primitive, hit.Index);
+    float lightPdf = LightSolidAnglePdf(dot(toLight, toLight), cosLight, lightArea, params.LightCount);
+    return PowerHeuristic(previousBounce.MaterialPdf, lightPdf);
+}
+
 float3 Trace(Ray ray, inout Rng rng)
 {
     float3 light = 0.0;
     float3 weight = 1.0;
 
+    PreviousBounce previousBounce = PreviousBounce.Camera();
+
     for (uint bounce = 0; bounce < params.MaxBounces; ++bounce)
     {
         PROFILE_RAY(bounce);
-        HitResult bestHit = TraceBvh(ray);
+        HitResult bestHit = TraceBvh(ray, 1e30, false);
 
         if (!bestHit.IsHit())
         {
@@ -149,31 +233,43 @@ float3 Trace(Ray ray, inout Rng rng)
         }
 
         Material material = materials[bestHit.MaterialId];
-        float3 albedo = material.Albedo.UnpackRgb();
-
         float3 shadingNormal = params.SmoothShading != 0 ? bestHit.NormalInterp : bestHit.Normal;
 
         if (params.DisplayNormals != 0)
             return 0.5 * (shadingNormal + 1.0);
 
-        if (dot(bestHit.NormalExt, -ray.Direction) > 0.0)
+        float3 position = ray.Origin + bestHit.T * ray.Direction;
+        float3 outgoingDirection = -ray.Direction;
+        if (dot(bestHit.NormalExt, outgoingDirection) > 0.0)
         {
-            float3 emission = material.Emission.UnpackRgb() * material.EmissionStrength;
-            light += weight * emission;
-            if (any(emission > 0.0))
+            float3 emittedRadiance = EmittedRadiance(material);
+            if (any(emittedRadiance > 0.0))
             {
                 PROFILE_ADD(EmitterHits, 1);
+
+                light += weight * EmissionMisWeight(previousBounce, position, bestHit, ray.Direction) * emittedRadiance;
             }
         }
 
-        if (all(albedo == 0.0))
+        if (material.Type == MaterialType.Diffuse && all(material.Albedo.UnpackRgb() == 0.0))
         {
             PROFILE_ADD(Absorbed, 1);
             break;
         }
 
-        float3 newDirection = RandomBounceDirection(shadingNormal, rng);
-        weight *= albedo;
+        if (!IsIdeal(material) && params.LightCount > 0)
+            light += weight * EstimateDirectLight(material, position, shadingNormal, bestHit.NormalExt, outgoingDirection, rng);
+
+        MaterialSample sample = Sample(material, position, shadingNormal, bestHit.NormalExt, outgoingDirection, rng);
+        if (sample.Pdf <= 0.0 || all(sample.W == 0.0))
+        {
+            PROFILE_ADD(Absorbed, 1);
+            break;
+        }
+
+        weight *= sample.W;
+        previousBounce.Position = position;
+        previousBounce.MaterialPdf = sample.IsIdeal != 0 ? 0.0 : sample.Pdf;
 
         if (all(weight == 0.0))
             break;
@@ -186,8 +282,9 @@ float3 Trace(Ray ray, inout Rng rng)
             weight /= continuationProbability;
         }
 
-        ray.Origin += bestHit.T * ray.Direction + 1e-4 * bestHit.Normal;
-        ray.Direction = newDirection;
+        float side = dot(sample.Wi, bestHit.NormalExt) >= 0.0 ? 1.0 : -1.0;
+        ray.Origin = position + side * 1e-4 * bestHit.NormalExt;
+        ray.Direction = sample.Wi;
     }
     return light;
 }

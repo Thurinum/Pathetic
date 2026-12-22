@@ -20,14 +20,14 @@ public sealed class SceneBuilder(SceneManager manager, Scene scene, ObjLoader ob
 
     public IReadOnlyList<SceneObject> Created => _created;
 
-    public void AddSphere(Vector3 position, float radius, RgbaByte albedo, RgbaByte emission = default, float emissionStrength = 1.0f)
+    public void AddSphere(Vector3 position, float radius, Gpu.Material material)
     {
         var obj = Create(SphereName);
         obj.Transform.Position = position;
 
         var sphere = obj.AddComponent<SphereComponent>();
         sphere.Radius = radius;
-        sphere.Material = Material.Default with { Albedo = albedo, Emission = emission, EmissionStrength = emissionStrength };
+        sphere.Material = material;
     }
 
     public void AddPlane(Vector3 position, Quaternion rotation, float size = RoomPlaneSize, RgbaByte? albedo = null)
@@ -41,7 +41,7 @@ public sealed class SceneBuilder(SceneManager manager, Scene scene, ObjLoader ob
         plane.Height = size;
 
         if (albedo is { } color)
-            plane.Material = Material.Default with { Albedo = color };
+            plane.Material = Gpu.Material.Default with { Albedo = color };
     }
 
     public void AddModel(string model, Vector3 position, float scale, Quaternion? rotation = null, RgbaByte? albedo = null)

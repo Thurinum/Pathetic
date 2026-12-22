@@ -2,6 +2,7 @@ using Pathetic.Renderer.Utils;
 using System.Numerics;
 using Microsoft.Extensions.Options;
 using NeoVeldrid;
+using Pathetic.Renderer;
 
 namespace DemoApp.Scenes.Catalog;
 
@@ -21,9 +22,27 @@ public sealed class DefaultScene(IOptions<SceneOptions> options) : ISceneDefinit
 
         builder.AddPlane(new(0, -0.5f, 0), Quaternion.FromEuler(new(-90, 0, 0)), FloorSize, RgbaByte.Rgb(0.6f, 0.6f, 0.6f));
 
-        builder.AddSphere(new(2.0f, -0.2f, 0.0f), 0.7f, RandomColor());
-        builder.AddSphere(new(-1.3f, -0.3f, 0.9f), 0.2f, RandomColor());
-        builder.AddSphere(new(-0.2f, 1.0f, 0.0f), 0.7f, RgbaByte.Rgb(0, 0, 0), RgbaByte.Rgb(1.0f, 0.8f, 0.6f), 15.0f);
+        builder.AddSphere(new(2.0f, -0.2f, 0.0f), 0.7f,
+            Gpu.Material.Default with
+            {
+                Type = Gpu.MaterialType.RoughConductor,
+                Roughness = 0.1f,
+                NormalIncidenceReflectance = new(100, 100, 100, 255)
+            });
+        builder.AddSphere(new(-1.3f, -0.3f, 0.9f), 0.2f,
+            Gpu.Material.Default with
+            {
+                Type = Gpu.MaterialType.RoughConductor, 
+                Roughness = 0.01f, 
+                NormalIncidenceReflectance = new(200, 200, 200, 255)
+            });
+        builder.AddSphere(new(-0.2f, 1.0f, 0.0f), 0.7f,
+            Gpu.Material.Default with
+            {
+                Albedo = RgbaByte.Rgb(0, 0, 0),
+                Emission = RgbaByte.Rgb(1.0f, 0.8f, 0.6f),
+                EmissionStrength = 15.0f
+            });
 
         builder.AddModel("cube.obj", new(0.5f, 0.0f, 1.5f), 0.5f, albedo: RandomColor());
         builder.AddModel("teapot.obj", new(-2.2f, -0.5f, 3.2f), 1f, Quaternion.CreateFromAxisAngle(Vector3.UnitY, -0.35f), RandomColor());
