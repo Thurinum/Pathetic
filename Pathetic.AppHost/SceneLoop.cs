@@ -3,8 +3,9 @@ using NeoVeldrid;
 using Pathetic.Input;
 using Pathetic.Renderer;
 using Pathetic.SceneGraph.Components;
+using Pathetic.SceneGraph.Scenes;
 
-namespace Pathetic.SceneGraph.Scenes;
+namespace Pathetic.AppHost;
 
 public sealed class SceneLoop(SceneManager sceneService, RenderWindow window, RenderGraphHost rdg, InputSystem input)
 {

@@ -1,5 +1,6 @@
 using DemoApp.Scenes;
 using NeoVeldrid;
+using Pathetic.AppHost;
 using Pathetic.SceneGraph.Scenes;
 
 namespace DemoApp;

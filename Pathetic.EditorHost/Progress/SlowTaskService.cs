@@ -1,4 +1,4 @@
-namespace Pathetic.Editor.Progress;
+namespace Pathetic.EditorHost.Progress;
 
 public sealed class SlowTaskService
 {

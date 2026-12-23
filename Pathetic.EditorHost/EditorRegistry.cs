@@ -2,7 +2,7 @@ using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Pathetic.SceneGraph.Scenes;
 
-namespace Pathetic.Editor;
+namespace Pathetic.EditorHost;
 
 public sealed class EditorRegistry(IServiceProvider services, EditorMenu menu)
 {

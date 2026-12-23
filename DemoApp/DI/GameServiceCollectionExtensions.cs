@@ -1,16 +1,15 @@
-using DemoApp.Components.Camera;
 using DemoApp.Input;
 using DemoApp.Scenes;
 using DemoApp.Scenes.Catalog;
 using Microsoft.Extensions.DependencyInjection;
 using DemoApp.Scenes.DI;
+using Pathetic.AppHost.DI;
 using Pathetic.Input.DI;
 using Pathetic.Profiling.DI;
 using Pathetic.Renderer;
 using Pathetic.Renderer.BlinnPhong;
 using Pathetic.Renderer.DI;
 using Pathetic.Renderer.PathTracer;
-using Pathetic.SceneGraph.DI;
 
 namespace DemoApp.DI;
 
@@ -22,14 +21,13 @@ public static class GameServiceCollectionExtensions
         {
             AddOptions<RendererOptions>(services);
             AddOptions<SceneOptions>(services);
-            AddOptions<CameraOptions>(services);
 
             services.AddRenderer<PathTracerRenderer>();
             services.AddRenderer<BlinnPhongRenderer>();
 
             services.AddSceneRendering();
 
-            services.AddSceneGraph();
+            services.AddAppHost();
             services.AddScene<DefaultScene>();
             services.AddScene<OneWeekendScene>();
             services.AddScene<SphereFieldScene>();

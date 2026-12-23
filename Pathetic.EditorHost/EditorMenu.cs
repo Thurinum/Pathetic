@@ -1,6 +1,6 @@
 using ImGuiNET;
 
-namespace Pathetic.Editor;
+namespace Pathetic.EditorHost;
 
 public sealed class EditorMenu
 {

@@ -4,7 +4,7 @@ using NeoVeldrid.Sdl2;
 using Pathetic.Input;
 using Silk.NET.SDL;
 
-namespace Pathetic.SceneGraph.Editor;
+namespace Pathetic.AppHost.Input;
 
 /// <summary>
 /// Xbox-compatible game controller polled through SDL2's game controller API.

@@ -1,6 +1,6 @@
 ﻿namespace Pathetic.SceneGraph.Components;
 
-internal interface IComponentLifecycle
+public interface IComponentLifecycle
 {
     void Setup();
     void LateSetup();

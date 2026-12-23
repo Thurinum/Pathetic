@@ -1,8 +1,6 @@
-﻿using Pathetic.Renderer;
 using Pathetic.Renderer.Buffers;
-using Pathetic.SceneGraph;
 
-namespace DemoApp.Components;
+namespace Pathetic.Renderer.Components;
 
 public class SphereComponent(SparseSet<Gpu.Sphere> primitives, MaterialLibrary materials) : RendererBase<Gpu.Sphere>(primitives)
 {

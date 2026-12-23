@@ -4,10 +4,10 @@ using System.Runtime.Loader;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Pathetic.Editor;
-using Pathetic.Editor.DI;
+using Pathetic.EditorHost;
+using Pathetic.EditorHost.DI;
 using Pathetic.Renderer;
-using Pathetic.SceneGraph;
+using Pathetic.AppHost;
 
 string? appPath = null;
 string? editorsPath = null;

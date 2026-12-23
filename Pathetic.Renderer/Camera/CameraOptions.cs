@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using Pathetic.Renderer;
 
-namespace DemoApp.Components.Camera;
+namespace Pathetic.Renderer.Camera;
 
 public sealed record CameraOptions : IConfig
 {

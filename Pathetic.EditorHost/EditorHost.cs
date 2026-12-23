@@ -1,10 +1,10 @@
 using System.Reflection;
 using NeoVeldrid;
-using Pathetic.Editor.Progress;
+using Pathetic.EditorHost.Progress;
 using Pathetic.Renderer;
 using Pathetic.SceneGraph.Scenes;
 
-namespace Pathetic.Editor;
+namespace Pathetic.EditorHost;
 
 public sealed class EditorHost(
     ImGuiHost gui,

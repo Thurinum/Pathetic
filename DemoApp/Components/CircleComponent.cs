@@ -1,6 +1,7 @@
 ﻿using System.Numerics;
 using System.Runtime.InteropServices;
 using Pathetic.Renderer.Buffers;
+using Pathetic.Renderer.Components;
 using Pathetic.Renderer.Utils;
 using Pathetic.SceneGraph;
 

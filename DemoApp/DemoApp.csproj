@@ -19,6 +19,7 @@
         <ProjectReference Include="..\Pathetic.Renderer\Pathetic.Renderer.csproj" />
         <ProjectReference Include="..\Pathetic.Renderer.PathTracer\Pathetic.Renderer.PathTracer.csproj" />
         <ProjectReference Include="..\Pathetic.Renderer.BlinnPhong\Pathetic.Renderer.BlinnPhong.csproj" />
+        <ProjectReference Include="..\Pathetic.AppHost\Pathetic.AppHost.csproj" />
         <ProjectReference Include="..\Pathetic.SceneGraph\Pathetic.SceneGraph.csproj" />
     </ItemGroup>
 

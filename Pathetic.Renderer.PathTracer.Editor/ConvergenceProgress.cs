@@ -1,5 +1,5 @@
-using Pathetic.Editor;
-using Pathetic.Editor.Progress;
+using Pathetic.EditorHost;
+using Pathetic.EditorHost.Progress;
 
 namespace Pathetic.Renderer.PathTracer.Editor;
 

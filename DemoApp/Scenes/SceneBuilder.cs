@@ -1,10 +1,11 @@
 using Pathetic.Renderer.Utils;
 using System.Numerics;
-using DemoApp.Components;
 using DemoApp.Components.Camera;
 using NeoVeldrid;
 using Pathetic.Renderer;
 using Pathetic.Renderer.Assets;
+using Pathetic.Renderer.Camera;
+using Pathetic.Renderer.Components;
 using Pathetic.SceneGraph.Scenes;
 
 namespace DemoApp.Scenes;

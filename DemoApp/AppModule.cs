@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using NeoVeldrid;
 using DemoApp.DI;
-using Pathetic.SceneGraph;
+using Pathetic.AppHost;
 using Pathetic.SceneGraph.Scenes;
 
 namespace DemoApp;

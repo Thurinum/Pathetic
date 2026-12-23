@@ -1,12 +1,11 @@
 using System.Numerics;
-using Pathetic.Renderer;
 using Pathetic.Renderer.Assets;
 using Pathetic.Renderer.Buffers;
 using Pathetic.Renderer.MeshTransforms;
 using Pathetic.SceneGraph;
 using Pathetic.SceneGraph.Components;
 
-namespace DemoApp.Components;
+namespace Pathetic.Renderer.Components;
 
 public class MeshComponent(
     SparseSet<Gpu.Triangle> triangles,

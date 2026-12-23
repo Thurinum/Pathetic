@@ -6,7 +6,7 @@ namespace Pathetic.Renderer.PathTracer.Editor;
 public sealed class PathTracerRendererEditor(
     IOptions<PathTracerOptions> pathTracer,
     IOptions<TemporalAccumulationOptions> temporalAccumulation,
-    ConvergenceController convergence) : Pathetic.Editor.Editor
+    ConvergenceController convergence) : Pathetic.EditorHost.Editor
 {
     public override string MenuPath => "View/Path Tracer";
 

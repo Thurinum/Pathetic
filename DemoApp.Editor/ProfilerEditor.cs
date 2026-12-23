@@ -5,7 +5,7 @@ using Pathetic.Profiling.Statistics;
 
 namespace DemoApp.Editor;
 
-public sealed class ProfilerEditor(ProfilerStats stats, ShaderCounterStats shaderCounters) : Pathetic.Editor.Editor<ProfilerStats>
+public sealed class ProfilerEditor(ProfilerStats stats, ShaderCounterStats shaderCounters) : Pathetic.EditorHost.Editor<ProfilerStats>
 {
     private const float GraphHeight = 60f;
     private const float Margin = 10f;

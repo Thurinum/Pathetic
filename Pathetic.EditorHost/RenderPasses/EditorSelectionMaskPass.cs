@@ -2,7 +2,7 @@ using NeoVeldrid;
 using Pathetic.Renderer.Graph;
 using Pathetic.Renderer.Resources;
 
-namespace Pathetic.Editor.RenderPasses;
+namespace Pathetic.EditorHost.RenderPasses;
 
 public sealed class EditorSelectionMaskPass : RenderPass
 {

@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NeoVeldrid;
 using Pathetic.SceneGraph.Scenes;
 
-namespace Pathetic.SceneGraph;
+namespace Pathetic.AppHost;
 
 public interface IGameModule
 {

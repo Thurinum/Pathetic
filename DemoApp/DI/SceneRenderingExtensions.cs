@@ -1,9 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
-using Pathetic.Renderer;
 using Pathetic.Renderer.Assets;
 using Pathetic.Renderer.Bvh;
 using Pathetic.Renderer.DI;
-using Pathetic.Renderer.MeshTransforms;
 using Pathetic.Renderer.Resources;
 
 namespace DemoApp.DI;
@@ -20,8 +18,6 @@ public static class SceneRenderingExtensions
             services.AddStructuredBuffer<Gpu.Triangle>(Gpu.Bindings.PathTracer.Triangles, sparseStorage: true);
             services.AddStructuredBuffer<Gpu.MeshTransform>(Gpu.Bindings.Primitives.MeshTransforms);
             services.AddStructuredBuffer<Gpu.Material>(Gpu.Bindings.PathTracer.Materials);
-            services.AddSingleton<MaterialLibrary>();
-            services.AddSingleton<MeshTransformLibrary>();
             services.AddSingleton<ObjLoader>();
 
             services.AddSingleton<SceneBvh>();

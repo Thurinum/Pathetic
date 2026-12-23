@@ -12,7 +12,6 @@ public static class ServiceCollectionExtensions
         {
             services.AddSingleton<ComponentFactory>();
             services.AddSingleton<SceneManager>();
-            services.AddSingleton<SceneLoop>();
             return services;
         }
     }

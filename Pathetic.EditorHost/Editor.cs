@@ -1,6 +1,6 @@
 using Pathetic.SceneGraph.Scenes;
 
-namespace Pathetic.Editor;
+namespace Pathetic.EditorHost;
 
 public abstract class Editor
 {

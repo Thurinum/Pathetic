@@ -1,9 +1,8 @@
-﻿using System.Numerics;
-using Pathetic.Renderer;
+using System.Numerics;
 using Pathetic.Renderer.Buffers;
 using Pathetic.SceneGraph;
 
-namespace DemoApp.Components;
+namespace Pathetic.Renderer.Components;
 
 public class PlaneComponent(SparseSet<Gpu.Plane> primitives, MaterialLibrary materials) : RendererBase<Gpu.Plane>(primitives)
 {

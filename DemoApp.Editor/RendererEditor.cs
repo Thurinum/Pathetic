@@ -6,7 +6,7 @@ using Pathetic.Renderer.Tonemapping;
 namespace Pathetic.App.Editor;
 
 public sealed class RendererEditor(
-    IOptions<TonemappingOptions> tonemapping) : Pathetic.Editor.Editor<RenderDebugSettings>
+    IOptions<TonemappingOptions> tonemapping) : Pathetic.EditorHost.Editor<RenderDebugSettings>
 {
     private static readonly (Tonemapper Value, string Label)[] Tonemappers =
     [

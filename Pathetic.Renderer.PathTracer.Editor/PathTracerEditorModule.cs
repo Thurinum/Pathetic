@@ -1,5 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using Pathetic.Editor;
+using Pathetic.EditorHost;
 
 namespace Pathetic.Renderer.PathTracer.Editor;
 

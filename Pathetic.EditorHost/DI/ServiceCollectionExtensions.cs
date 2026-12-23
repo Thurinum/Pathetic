@@ -1,9 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
-using Pathetic.Editor.Progress;
-using Pathetic.Editor.RenderPasses;
+using Pathetic.EditorHost.Progress;
+using Pathetic.EditorHost.RenderPasses;
 using Pathetic.Renderer.DI;
 
-namespace Pathetic.Editor.DI;
+namespace Pathetic.EditorHost.DI;
 
 public static class ServiceCollectionExtensions
 {

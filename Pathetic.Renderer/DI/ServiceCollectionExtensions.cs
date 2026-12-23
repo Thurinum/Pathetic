@@ -10,6 +10,7 @@ using Pathetic.Renderer.Profiling;
 #endif
 using Pathetic.Renderer.Raycast;
 using Pathetic.Renderer.Lighting;
+using Pathetic.Renderer.MeshTransforms;
 using Pathetic.Renderer.Resources;
 using Pathetic.Renderer.Shaders;
 using Pathetic.Renderer.Shaders.Gpu;
@@ -98,6 +99,12 @@ public static class ServiceCollectionExtensions
                 .BindConfiguration(TonemappingOptions.Section)
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
+            services.AddOptions<CameraOptions>()
+                .BindConfiguration(CameraOptions.Section)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+            services.AddSingleton<MaterialLibrary>();
+            services.AddSingleton<MeshTransformLibrary>();
 
             services.AddSingleton<IOptions<RenderGraphSpec>>(sp =>
             {

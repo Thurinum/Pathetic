@@ -4,7 +4,7 @@ using NeoVeldrid.Sdl2;
 using Pathetic.Input;
 using Pathetic.Renderer;
 
-namespace Pathetic.SceneGraph.Editor;
+namespace Pathetic.AppHost.Input;
 
 /// <summary>
 /// Mouse and keyboard device fed by the SDL2 event stream of <see cref="RenderWindow"/>.

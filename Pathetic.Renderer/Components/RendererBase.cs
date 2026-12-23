@@ -1,7 +1,7 @@
 ﻿using Pathetic.Renderer.Buffers;
 using Pathetic.SceneGraph.Components;
 
-namespace Pathetic.SceneGraph;
+namespace Pathetic.Renderer.Components;
 
 public abstract class RendererBase<T>(SparseSet<T> primitives)
     : Component where T : unmanaged, IEquatable<T>

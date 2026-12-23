@@ -4,7 +4,7 @@ using Pathetic.SceneGraph.Scenes;
 
 namespace Pathetic.App.Editor;
 
-public sealed class SceneEditor(SceneFactory sceneFactory) : Pathetic.Editor.Editor<SceneManager>
+public sealed class SceneEditor(SceneFactory sceneFactory) : Pathetic.EditorHost.Editor<SceneManager>
 {
     private const string WindowTitle = "Scene";
     private const int InitialSceneIndex = 0;
