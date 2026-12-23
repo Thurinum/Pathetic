@@ -51,6 +51,9 @@ public sealed class SceneLoop(SceneManager sceneService, RenderWindow window, Re
             window.EndFrame();
         }
         
+        if (window.IsHeadless)
+            window.SaveHeadlessOutput();
+
         DestroyComponents(scene);
     }
 

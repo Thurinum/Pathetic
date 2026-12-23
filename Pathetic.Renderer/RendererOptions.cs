@@ -8,6 +8,13 @@ public sealed record RendererOptions : IConfig
 
     public string ActiveRenderer { get; init; } = "PathTracer";
 
+    public bool Headless { get; init; }
+
+    [Range(0, uint.MaxValue)]
+    public uint HeadlessFrames { get; init; } = 60;
+
+    public string HeadlessOutput { get; init; } = "";
+
     public string WindowTitle { get; init; } = "Path Tracer";
     
     [Range(1, uint.MaxValue)]

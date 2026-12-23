@@ -22,15 +22,16 @@ internal sealed class RenderGraph(
     private uint _frameIndex;
     private bool _disposed;
 
-    public void Render(GraphicsDevice device, CommandList cmd, float deltaTime)
+    public Texture PresentTexture => resources.GetResource<Texture>(texture);
+
+    public void Render(GraphicsDevice device, CommandList cmd, float deltaTime, uint width, uint height, Texture target)
     {
-        var target = device.SwapchainFramebuffer.ColorTargets[0].Target;
         RenderContext ctx = new()
         {
             Cmd = cmd,
             Target = target,
-            Width = target.Width,
-            Height = target.Height,
+            Width = width,
+            Height = height,
             DeltaTime = deltaTime,
             FrameIndex = _frameIndex,
             Resources = resources

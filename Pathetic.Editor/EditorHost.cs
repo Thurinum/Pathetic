@@ -20,6 +20,15 @@ public sealed class EditorHost(
 
     public void Draw(Scene scene, float deltaTime, InputSnapshot input)
     {
+        if (gui.IsHeadless)
+        {
+            foreach (IEditorUpdate update in updates)
+                update.Update(deltaTime);
+
+            tasks.UpdateTasks();
+            return;
+        }
+
         if (!_initialized)
         {
             gui.Initialize();
