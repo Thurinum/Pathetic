@@ -1,6 +1,6 @@
 using System.Numerics;
-using NeoVeldrid;
 using Pathetic.Renderer;
+using NeoVeldrid;
 
 namespace DemoApp.Scenes.Catalog;
 

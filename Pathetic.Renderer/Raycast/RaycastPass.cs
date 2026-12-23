@@ -30,9 +30,9 @@ public sealed class RaycastPass(RaycastService service, GpuReadback<Gpu.RaycastH
         {
             Origin = request.Origin,
             Direction = request.Direction,
-            PlaneCount = ctx.Resources.GetElementCount(Gpu.Bindings.Raycast.Planes),
-            SphereCount = ctx.Resources.GetElementCount(Gpu.Bindings.Raycast.Spheres),
-            TriangleCount = ctx.Resources.GetElementCount(Gpu.Bindings.Raycast.Triangles),
+            PlaneCount = ctx.Resources.GetElementCount(SceneBuffers.Planes),
+            SphereCount = ctx.Resources.GetElementCount(SceneBuffers.Spheres),
+            TriangleCount = ctx.Resources.GetElementCount(SceneBuffers.Triangles),
         };
         ctx.Cmd.UpdateBuffer(buffer, 0, data);
     }

@@ -2,14 +2,11 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 using NeoVeldrid;
+using Pathetic.Renderer.Primitives;
 using Silk.NET.Assimp;
 using File = System.IO.File;
 
 namespace Pathetic.Renderer.Assets;
-
-public sealed record MeshAsset(MeshTriangle[] Triangles, Gpu.Material Material);
-
-public readonly record struct MeshTriangle(Vector3 V0, Vector3 V1, Vector3 V2, Vector3 N0, Vector3 N1, Vector3 N2);
 
 public sealed class ObjLoader(ILogger<ObjLoader> logger, ContentRoot contentRoot)
 {
@@ -53,7 +50,7 @@ public sealed class ObjLoader(ILogger<ObjLoader> logger, ContentRoot contentRoot
 
         try
         {
-            var triangles = new List<MeshTriangle>();
+            var triangles = new List<Gpu.Triangle>();
             CollectTriangles(scene, scene->MRootNode, Matrix4x4.Identity, triangles);
 
             Gpu.Material material = Gpu.Material.Default;
@@ -72,7 +69,7 @@ public sealed class ObjLoader(ILogger<ObjLoader> logger, ContentRoot contentRoot
         }
     }
 
-    private static unsafe void CollectTriangles(Scene* scene, Node* node, Matrix4x4 parentTransform, List<MeshTriangle> output)
+    private static unsafe void CollectTriangles(Scene* scene, Node* node, Matrix4x4 parentTransform, List<Gpu.Triangle> output)
     {
         if (node == null)
             return;
@@ -87,7 +84,7 @@ public sealed class ObjLoader(ILogger<ObjLoader> logger, ContentRoot contentRoot
             CollectTriangles(scene, node->MChildren[i], transform, output);
     }
 
-    private static unsafe void AppendMesh(Mesh* mesh, Matrix4x4 transform, List<MeshTriangle> output)
+    private static unsafe void AppendMesh(Mesh* mesh, Matrix4x4 transform, List<Gpu.Triangle> output)
     {
         if (mesh->MNumVertices == 0 || mesh->MNumFaces == 0)
             return;
@@ -139,13 +136,15 @@ public sealed class ObjLoader(ILogger<ObjLoader> logger, ContentRoot contentRoot
             int b = (int)face.MIndices[1];
             int c = (int)face.MIndices[2];
 
-            output.Add(new MeshTriangle(
-                Vector3.Transform(mesh->MVertices[a], transform),
-                Vector3.Transform(mesh->MVertices[b], transform),
-                Vector3.Transform(mesh->MVertices[c], transform),
-                TransformNormal(normals[a], normalMatrix),
-                TransformNormal(normals[b], normalMatrix),
-                TransformNormal(normals[c], normalMatrix)));
+            output.Add(new Gpu.Triangle
+            {
+                V0 = Vector3.Transform(mesh->MVertices[a], transform),
+                V1 = Vector3.Transform(mesh->MVertices[b], transform),
+                V2 = Vector3.Transform(mesh->MVertices[c], transform),
+                N0 = TransformNormal(normals[a], normalMatrix),
+                N1 = TransformNormal(normals[b], normalMatrix),
+                N2 = TransformNormal(normals[c], normalMatrix)
+            });
         }
     }
 

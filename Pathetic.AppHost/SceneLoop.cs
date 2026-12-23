@@ -2,12 +2,18 @@
 using NeoVeldrid;
 using Pathetic.Input;
 using Pathetic.Renderer;
+using Pathetic.Renderer.Primitives;
 using Pathetic.SceneGraph.Components;
 using Pathetic.SceneGraph.Scenes;
 
 namespace Pathetic.AppHost;
 
-public sealed class SceneLoop(SceneManager sceneService, RenderWindow window, RenderGraphHost rdg, InputSystem input)
+public sealed class SceneLoop(
+    SceneManager sceneService,
+    RenderWindow window,
+    RenderGraphHost rdg,
+    InputSystem input,
+    PrimitiveSync primitiveSync)
 {
     private long _lastTimestamp;
     private float _deltaTime;
@@ -42,6 +48,7 @@ public sealed class SceneLoop(SceneManager sceneService, RenderWindow window, Re
                 input.Update(_deltaTime);
                 UpdateComponents(scene);
                 LateUpdateComponents(scene);
+                primitiveSync.Sync(scene);
             
                 rdg.Render(_deltaTime);
 

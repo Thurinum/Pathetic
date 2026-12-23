@@ -23,7 +23,7 @@ internal sealed record PipelineModel(
 
 internal readonly record struct ThreadGroupSize(uint X, uint Y, uint Z);
 
-internal sealed record ResourceBinding(string Name, BindingKind Kind);
+internal sealed record ResourceBinding(string Name, BindingKind Kind, string? PrimitiveTypeName);
 
 internal sealed record PipelineParameter(string Name, BindingKind Kind, uint Slot, uint Space);
 

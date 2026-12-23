@@ -86,7 +86,12 @@ internal static class SlangReflectionMapper
                 VariableReflection variable = declaration.AsVariable();
 
                 if (GetBindingKind(variable.Type) is { } kind)
-                    bindings.Add(new ResourceBinding(variable.Name, kind));
+                {
+                    string? primitiveType = kind is BindingKind.Buffer or BindingKind.MutableBuffer
+                        ? ReadPrimitiveBindingTypeName(variable.Type)
+                        : null;
+                    bindings.Add(new ResourceBinding(variable.Name, kind, primitiveType));
+                }
             }
         }
 
@@ -212,6 +217,42 @@ internal static class SlangReflectionMapper
             cases.Add(new EnumCaseModel(field.Name, field.GetDefaultValueInt()));
 
         return new EnumModel(declaration.Name, underlyingType, isUnsigned, HasFlagsAttribute(type), cases);
+    }
+
+    private static string? ReadPrimitiveBindingTypeName(TypeReflection type)
+    {
+        while (type.Kind == TypeKind.Array)
+            type = type.ElementType;
+
+        if (type.Kind is not (TypeKind.Resource or TypeKind.ShaderStorageBuffer or TypeKind.TextureBuffer))
+            return null;
+
+        if (type.ResourceShape != ResourceShape.StructuredBuffer)
+            return null;
+
+        TypeReflection elementType = type.ElementType;
+
+        if (elementType.Kind != TypeKind.Struct)
+            return null;
+
+        if (ReadCpuTypeAttribute(elementType) is not { } cpuType)
+            return null;
+
+        if (!HasAttribute(elementType, "Primitive"))
+            return null;
+
+        return cpuType.Name;
+    }
+
+    private static bool HasAttribute(TypeReflection type, string name)
+    {
+        foreach (Attribute attribute in type.UserAttributes)
+        {
+            if (string.Equals(attribute.Name, name, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
     }
 
     private static bool HasFlagsAttribute(TypeReflection type)

@@ -1,6 +1,17 @@
+using Pathetic.Renderer.Primitives;
+using Pathetic.SceneGraph.Scenes;
+
 namespace Pathetic.Renderer.Raycast;
 
-public readonly record struct RaycastResponse(RaycastRequest Request, Gpu.RaycastHit Hit)
+public readonly record struct RaycastHit(
+    float Distance,
+    PrimitiveInstanceId Primitive,
+    int Part,
+    SceneObject? Owner)
 {
-    public bool IsHit() => Hit.T < 1e29f;
+    public static RaycastHit Miss => new(-1, PrimitiveInstanceId.Invalid, 0, null);
+
+    public bool IsHit => Primitive.IsValid;
 }
+
+public readonly record struct RaycastResponse(RaycastRequest Request, RaycastHit Hit);

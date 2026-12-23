@@ -2,37 +2,33 @@ using System.Runtime.InteropServices;
 using DemoApp.Input;
 using Pathetic.Renderer.Buffers;
 using Pathetic.Renderer.Camera;
+using Pathetic.Renderer.Primitives;
 using Pathetic.Renderer.Raycast;
 using Pathetic.Renderer.Utils;
+using Pathetic.SceneGraph.Scenes;
 
 namespace Pathetic.App.Editor;
 
 public sealed class SelectionTool : IDisposable
 {
     private readonly InputActions _input;
-    private readonly RaycastService _raycast;
+    private readonly IRaycastService _raycast;
     private readonly CameraProvider _camera;
-    private readonly SparseSet<Gpu.Sphere> _spheres;
-    private readonly SparseSet<Gpu.Plane> _planes;
-    private readonly SparseSet<Gpu.Triangle> _triangles;
+    private readonly PrimitiveSync _primitives;
     private readonly SnapshotBuffer<Gpu.PrimitiveRef> _selections;
     private readonly HashSet<Selection> _selectionSet = [];
 
     public SelectionTool(
         InputActions input,
-        RaycastService raycast,
+        IRaycastService raycast,
         CameraProvider camera,
-        SparseSet<Gpu.Sphere> spheres,
-        SparseSet<Gpu.Plane> planes,
-        SparseSet<Gpu.Triangle> triangles,
+        PrimitiveSync primitives,
         SnapshotBuffer<Gpu.PrimitiveRef> selections)
     {
         _input = input;
         _raycast = raycast;
         _camera = camera;
-        _spheres = spheres;
-        _planes = planes;
-        _triangles = triangles;
+        _primitives = primitives;
         _selections = selections;
 
         _input.EditorViewport.Select.Triggered += OnSelect;
@@ -52,31 +48,19 @@ public sealed class SelectionTool : IDisposable
     private void TrySelect(bool toggle)
     {
         Gpu.Ray ray = _camera.ScreenToCamera(_input.EditorViewport.MousePosition.Value.XY);
-        _raycast.Raycast(new RaycastRequest(ray, toggle));
+        _raycast.Raycast(new RaycastRequest(ray.Origin, ray.Direction, toggle));
     }
 
     private void Select(RaycastResponse response)
     {
-        if (!response.IsHit())
+        if (!response.Hit.IsHit)
         {
             _selectionSet.Clear();
             Upload();
             return;
         }
 
-        Gpu.RaycastHit hit = response.Hit;
-
-        ISparseSet set = hit.Primitive switch
-        {
-            Gpu.PrimitiveType.Sphere => _spheres,
-            Gpu.PrimitiveType.Triangle => _triangles,
-            _ => _planes
-        };
-
-        if (!set.TryGetHandle((int)hit.Index, out Handle handle))
-            return;
-
-        Selection selection = new(set, handle, hit.Primitive);
+        var selection = new Selection(response.Hit.Primitive, response.Hit.Part, response.Hit.Owner);
 
         if (response.Request.Toggle)
         {
@@ -102,7 +86,11 @@ public sealed class SelectionTool : IDisposable
 
         foreach (Selection selection in _selectionSet)
         {
-            if (!selection.Set.TryGetDenseIndex(selection.Handle, out int denseIdx))
+            if (!_primitives.TryGetSelectionRef(
+                    selection.Primitive,
+                    selection.Part,
+                    out Gpu.PrimitiveType type,
+                    out uint index))
             {
                 stale.Add(selection);
                 continue;
@@ -110,8 +98,8 @@ public sealed class SelectionTool : IDisposable
 
             entries.Add(new Gpu.PrimitiveRef
             {
-                Primitive = selection.Primitive,
-                Index = (uint)denseIdx
+                Primitive = type,
+                Index = index
             });
         }
 
@@ -121,5 +109,8 @@ public sealed class SelectionTool : IDisposable
         _selections.Set(CollectionsMarshal.AsSpan(entries));
     }
 
-    public readonly record struct Selection(ISparseSet Set, Handle Handle, Gpu.PrimitiveType Primitive);
+    public readonly record struct Selection(
+        PrimitiveInstanceId Primitive,
+        int Part,
+        SceneObject? Owner);
 }

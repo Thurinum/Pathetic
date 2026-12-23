@@ -1,3 +1,4 @@
+using Pathetic.Renderer.Primitives;
 using System.Runtime.InteropServices;
 
 namespace Pathetic.Renderer.Bvh;

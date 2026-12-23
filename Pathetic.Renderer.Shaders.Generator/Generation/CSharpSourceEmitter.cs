@@ -117,7 +117,7 @@ internal static class CSharpSourceEmitter
         {
             writer.Line();
             writer.Line($"[StructLayout(LayoutKind.Explicit, Size = {type.Size})]");
-            writer.Line($"public record struct {CSharpNames.Escape(type.Name)}");
+            writer.Line($"public partial record struct {CSharpNames.Escape(type.Name)}");
             writer.Open("{");
             writer.Line($"public const int SizeInBytes = {type.Size};");
 
@@ -139,6 +139,29 @@ internal static class CSharpSourceEmitter
         writer.Line("#nullable enable");
         writer.Line();
         writer.Line("[assembly: global::Pathetic.Renderer.Shaders.ShaderModuleAssembly]");
+
+        HashSet<string> primitiveBindings = new(StringComparer.Ordinal);
+
+        foreach (ModuleModel module in modules.OrderBy(static module => module.ModuleName, StringComparer.Ordinal))
+        {
+            IEnumerable<ResourceBinding> bindings = module.Pipeline is { } pipeline
+                ? module.Bindings.Where(binding => pipeline.Parameters.Any(parameter => parameter.Name == binding.Name))
+                : module.Bindings;
+
+            foreach (ResourceBinding binding in bindings)
+            {
+                if (binding.PrimitiveTypeName is not { } primitiveTypeName)
+                    continue;
+
+                string key = $"{primitiveTypeName}.{binding.Name}";
+
+                if (!primitiveBindings.Add(key))
+                    continue;
+
+                writer.Line($"[assembly: global::Pathetic.Renderer.Shaders.ShaderPrimitiveBinding(typeof(global::Pathetic.Renderer.Shaders.Gpu.{CSharpNames.Escape(primitiveTypeName)}), \"{binding.Name}\")]");
+            }
+        }
+
         writer.Line();
         writer.Line("namespace Pathetic.Renderer.Shaders");
         writer.Open("{");

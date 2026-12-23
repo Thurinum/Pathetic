@@ -6,6 +6,7 @@ using Pathetic.Renderer;
 using Pathetic.Renderer.Assets;
 using Pathetic.Renderer.Camera;
 using Pathetic.Renderer.Components;
+using Pathetic.Renderer.Primitives;
 using Pathetic.SceneGraph.Scenes;
 
 namespace DemoApp.Scenes;
@@ -26,9 +27,9 @@ public sealed class SceneBuilder(SceneManager manager, Scene scene, ObjLoader ob
         var obj = Create(SphereName);
         obj.Transform.Position = position;
 
-        var sphere = obj.AddComponent<SphereComponent>();
-        sphere.Radius = radius;
-        sphere.Material = material;
+        var primitive = obj.AddComponent<PrimitiveComponent>();
+        primitive.Primitive = new Gpu.Sphere { Radius = radius };
+        primitive.Material = material;
     }
 
     public void AddPlane(Vector3 position, Quaternion rotation, float size = RoomPlaneSize, RgbaByte? albedo = null)
@@ -37,12 +38,19 @@ public sealed class SceneBuilder(SceneManager manager, Scene scene, ObjLoader ob
         obj.Transform.Position = position;
         obj.Transform.Rotation = rotation;
 
-        var plane = obj.AddComponent<PlaneComponent>();
-        plane.Width = size;
-        plane.Height = size;
+        Vector3 u = Vector3.Transform(Vector3.UnitX, rotation) * (size * 0.5f);
+        Vector3 v = Vector3.Transform(Vector3.UnitY, rotation) * (size * 0.5f);
 
-        if (albedo is { } color)
-            plane.Material = Gpu.Material.Default with { Albedo = color };
+        var primitive = obj.AddComponent<PrimitiveComponent>();
+        primitive.Primitive = new Gpu.Plane
+        {
+            Center = position,
+            U = u,
+            V = v
+        };
+        primitive.Material = albedo is { } color
+            ? Gpu.Material.Default with { Albedo = color }
+            : Gpu.Material.Default;
     }
 
     public void AddModel(string model, Vector3 position, float scale, Quaternion? rotation = null, RgbaByte? albedo = null)
@@ -55,10 +63,13 @@ public sealed class SceneBuilder(SceneManager manager, Scene scene, ObjLoader ob
             obj.Transform.Rotation = orientation;
 
         MeshAsset asset = objLoader.Load(model);
-        if (albedo is { } color)
-            asset = asset with { Material = asset.Material with { Albedo = color } };
+        Gpu.Material material = albedo is { } color
+            ? asset.Material with { Albedo = color }
+            : asset.Material;
 
-        obj.AddComponent<MeshComponent>().Asset = asset;
+        var primitive = obj.AddComponent<PrimitiveComponent>();
+        primitive.Primitive = new MeshPrimitive(asset);
+        primitive.Material = material;
     }
 
     public void AddRoom()

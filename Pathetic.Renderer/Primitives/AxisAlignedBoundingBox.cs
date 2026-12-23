@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Pathetic.Renderer.Bvh;
+namespace Pathetic.Renderer.Primitives;
 
 public readonly record struct AxisAlignedBoundingBox(Vector3 Min, Vector3 Max)
 {
