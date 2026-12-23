@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Editor" type="ShConfigurationType">
-    <option name="SCRIPT_TEXT" value="dotnet build Pathetic.slnx; dotnet run --project Pathetic.EditorHost/Pathetic.EditorHost.csproj --no-build -- --app &quot;DemoApp/bin/Debug/net11.0/win-x64&quot; --editors &quot;DemoApp.Editor/bin/Debug/net11.0&quot;" />
+    <option name="SCRIPT_TEXT" value="dotnet build Pathetic.slnx; dotnet run --project Pathetic.EditorHost/Pathetic.EditorHost.csproj --no-build -- --app &quot;DemoApp/bin/Debug/net11.0/$(dotnet msbuild DemoApp/DemoApp.csproj -getProperty:NETCoreSdkPortableRuntimeIdentifier)&quot; --editors &quot;DemoApp.Editor/bin/Debug/net11.0&quot;" />
     <option name="INDEPENDENT_SCRIPT_PATH" value="true" />
     <option name="SCRIPT_PATH" value="" />
     <option name="SCRIPT_OPTIONS" value="" />
