@@ -141,7 +141,9 @@ var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
 });
 
 string iniPath = Path.Combine(appPath, "Pathetic.ini");
+string localIniPath = Path.Combine(appPath, "Pathetic.local.ini");
 builder.Configuration.AddIniFile(iniPath, optional: false, reloadOnChange: false);
+builder.Configuration.AddIniFile(localIniPath, optional: true, reloadOnChange: false);
 builder.Configuration.AddCommandLine(args);
 
 builder.Services.AddSingleton(new ContentRoot(appPath));
