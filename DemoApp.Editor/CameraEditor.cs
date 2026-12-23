@@ -41,10 +41,6 @@ public sealed class CameraEditor : Pathetic.EditorHost.Editor
             if (ImGui.SliderFloat("Distance", ref distance, 1, 10))
                 controls.Distance = distance;
 
-            float speed = controls.Speed;
-            if (ImGui.SliderFloat("Speed", ref speed, -250, 250))
-                controls.Speed = speed;
-
             if (camera is not null)
             {
                 float focusDistance = camera.FocusDistance;

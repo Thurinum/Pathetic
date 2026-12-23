@@ -68,6 +68,43 @@ public sealed class InputActions
             ],
         };
 
+        public InputAction_Vector2 Pan { get; } = new()
+        {
+            Name = "Pan",
+            Bindings =
+            [
+                new InputBindingSpec(
+                    Handle("Mouse and Keyboard",
+                        "MouseDelta"),
+                    [
+                        Handle("Mouse and Keyboard",
+                            "MouseMiddle"),
+                        Handle("Mouse and Keyboard",
+                            "ShiftLeft")
+                    ],
+                    [
+                    ]),
+
+                new InputBindingSpec(
+                    Handle("Mouse and Keyboard",
+                        "MouseDelta"),
+                    [
+                        Handle("Mouse and Keyboard",
+                            "MouseMiddle"),
+                        Handle("Mouse and Keyboard",
+                            "ShiftRight")
+                    ],
+                    [
+                    ]),
+            ],
+            Processors =
+            [
+            ],
+            Triggers =
+            [
+            ],
+        };
+
         public InputAction_Float Zoom { get; } = new()
         {
             Name = "Zoom",
@@ -108,6 +145,13 @@ public sealed class InputActions
             [
                 new InputBindingSpec(Handle("Mouse and Keyboard",
                         "ShiftLeft"),
+                    [
+                    ],
+                    [
+                    ]),
+
+                new InputBindingSpec(Handle("Mouse and Keyboard",
+                        "ShiftRight"),
                     [
                     ],
                     [
@@ -170,7 +214,7 @@ public sealed class InputActions
             {
                 Name = "EditorViewport",
                 Enabled = true,
-                Actions = [Focus, Orbit, Zoom, Shift, Select, MousePosition],
+                Actions = [Focus, Orbit, Pan, Zoom, Shift, Select, MousePosition],
             };
         }
 
