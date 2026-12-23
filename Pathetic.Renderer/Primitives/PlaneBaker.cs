@@ -3,10 +3,10 @@ using Pathetic.Renderer.Bvh;
 
 namespace Pathetic.Renderer.Primitives;
 
-[PrimitiveAdapter(typeof(Gpu.Plane))]
-public sealed class PlanePrimitiveAdapter(
+[PrimitiveBaker(typeof(Gpu.Plane))]
+public sealed class PlaneBaker(
     SparseSet<Gpu.Plane> primitives,
-    MaterialLibrary materials) : IPrimitiveAdapter, IBvhPrimitiveSource, IPrimitiveHitResolver, IPrimitiveLightResolver
+    MaterialLibrary materials) : IPrimitiveBaker, IBvhPrimitiveSource, IPrimitiveHitResolver, IPrimitiveLightResolver
 {
     private readonly Dictionary<PrimitiveInstanceId, Entry> _entries = [];
 
@@ -24,7 +24,7 @@ public sealed class PlanePrimitiveAdapter(
         Revision++;
     }
 
-    public void Update(PrimitiveInstance instance)
+    public void Update(PrimitiveInstance instance, PrimitiveChange changes)
     {
         if (!_entries.TryGetValue(instance.Id, out Entry entry))
             return;
@@ -32,6 +32,12 @@ public sealed class PlanePrimitiveAdapter(
         primitives.Update(entry.Handle, Build(instance));
         _entries[instance.Id] = entry with { Instance = instance };
         Revision++;
+    }
+
+    public void UpdateTransform(PrimitiveInstance instance)
+    {
+        if (_entries.TryGetValue(instance.Id, out Entry entry))
+            _entries[instance.Id] = entry with { Instance = instance };
     }
 
     public void Remove(PrimitiveInstanceId id)

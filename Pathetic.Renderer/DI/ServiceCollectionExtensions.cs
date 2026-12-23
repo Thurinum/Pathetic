@@ -106,7 +106,8 @@ public static class ServiceCollectionExtensions
             services.AddWritableBuffer<Gpu.RaycastHit>(SceneBuffers.RaycastHits);
             services.AddSingleton<ScenePrimitiveStore>();
             services.AddSingleton(new PrimitiveBindingCatalog());
-            services.AddSingleton<PrimitiveSync>();
+            services.AddSingleton<RenderScene>();
+            services.AddSingleton<RenderSceneBuilder>();
             services.AddOptions<TonemappingOptions>()
                 .BindConfiguration(TonemappingOptions.Section)
                 .ValidateDataAnnotations()
@@ -147,7 +148,7 @@ public static class ServiceCollectionExtensions
             renderer.ConfigureServices(services);
 
             Assembly rendererAssembly = renderer.GetType().Assembly;
-            var adapters = new RendererPrimitiveAdapters(renderer.Name, rendererAssembly);
+            var adapters = new RendererPrimitiveBindings(renderer.Name, rendererAssembly);
 
             foreach (ShaderPrimitiveBindingAttribute binding in rendererAssembly.GetCustomAttributes<ShaderPrimitiveBindingAttribute>())
             {

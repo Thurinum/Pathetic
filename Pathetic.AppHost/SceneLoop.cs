@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using NeoVeldrid;
 using Pathetic.Input;
 using Pathetic.Renderer;
@@ -13,7 +13,7 @@ public sealed class SceneLoop(
     RenderWindow window,
     RenderGraphHost rdg,
     InputSystem input,
-    PrimitiveSync primitiveSync)
+    RenderSceneBuilder sceneBuilder)
 {
     private long _lastTimestamp;
     private float _deltaTime;
@@ -48,7 +48,7 @@ public sealed class SceneLoop(
                 input.Update(_deltaTime);
                 UpdateComponents(scene);
                 LateUpdateComponents(scene);
-                primitiveSync.Sync(scene);
+                sceneBuilder.Apply(scene);
             
                 rdg.Render(_deltaTime);
 

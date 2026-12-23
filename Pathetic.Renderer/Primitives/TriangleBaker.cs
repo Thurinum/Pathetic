@@ -4,10 +4,10 @@ using Pathetic.Renderer.MeshTransforms;
 
 namespace Pathetic.Renderer.Primitives;
 
-[PrimitiveAdapter(typeof(Gpu.Triangle))]
-public sealed class TrianglePrimitiveAdapter(
+[PrimitiveBaker(typeof(Gpu.Triangle))]
+public sealed class TriangleBaker(
     SparseSet<Gpu.Triangle> triangles,
-    MaterialLibrary materials) : IPrimitiveAdapter, IBvhPrimitiveSource, IPrimitiveHitResolver, IPrimitiveLightResolver
+    MaterialLibrary materials) : IPrimitiveBaker, IBvhPrimitiveSource, IPrimitiveHitResolver, IPrimitiveLightResolver
 {
     private readonly Dictionary<PrimitiveInstanceId, Entry> _entries = [];
 
@@ -25,7 +25,7 @@ public sealed class TrianglePrimitiveAdapter(
         Revision++;
     }
 
-    public void Update(PrimitiveInstance instance)
+    public void Update(PrimitiveInstance instance, PrimitiveChange changes)
     {
         if (!_entries.TryGetValue(instance.Id, out Entry entry))
             return;
@@ -33,6 +33,12 @@ public sealed class TrianglePrimitiveAdapter(
         triangles.Update(entry.Handle, Build(instance));
         _entries[instance.Id] = entry with { Instance = instance };
         Revision++;
+    }
+
+    public void UpdateTransform(PrimitiveInstance instance)
+    {
+        if (_entries.TryGetValue(instance.Id, out Entry entry))
+            _entries[instance.Id] = entry with { Instance = instance };
     }
 
     public void Remove(PrimitiveInstanceId id)

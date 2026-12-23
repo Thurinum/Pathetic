@@ -7,7 +7,7 @@ namespace Pathetic.Renderer.Raycast;
 
 public sealed class RaycastService(
     GpuReadback<Gpu.RaycastHit> readback,
-    PrimitiveSync primitives) : IRaycastService
+    RenderScene scene) : IRaycastService
 {
     private static readonly Gpu.Ray IdleRay = new() { Origin = Vector3.Zero, Direction = -Vector3.UnitZ };
 
@@ -46,7 +46,7 @@ public sealed class RaycastService(
         if (hit.T >= 1e29f)
             return RaycastHit.Miss;
 
-        return primitives.TryResolveHit(hit.Primitive, hit.Index, out PrimitiveInstanceId id, out int part, out SceneObject? owner)
+        return scene.TryResolveHit(hit.Primitive, hit.Index, out PrimitiveInstanceId id, out int part, out SceneObject? owner)
             ? new RaycastHit(hit.T, id, part, owner)
             : RaycastHit.Miss;
     }

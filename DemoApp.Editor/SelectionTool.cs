@@ -14,7 +14,7 @@ public sealed class SelectionTool : IDisposable
     private readonly InputActions _input;
     private readonly IRaycastService _raycast;
     private readonly CameraProvider _camera;
-    private readonly PrimitiveSync _primitives;
+    private readonly RenderScene _renderScene;
     private readonly SnapshotBuffer<Gpu.PrimitiveRef> _selections;
     private readonly HashSet<Selection> _selectionSet = [];
 
@@ -22,13 +22,13 @@ public sealed class SelectionTool : IDisposable
         InputActions input,
         IRaycastService raycast,
         CameraProvider camera,
-        PrimitiveSync primitives,
+        RenderScene primitives,
         SnapshotBuffer<Gpu.PrimitiveRef> selections)
     {
         _input = input;
         _raycast = raycast;
         _camera = camera;
-        _primitives = primitives;
+        _renderScene = primitives;
         _selections = selections;
 
         _input.EditorViewport.Select.Triggered += OnSelect;
@@ -86,7 +86,7 @@ public sealed class SelectionTool : IDisposable
 
         foreach (Selection selection in _selectionSet)
         {
-            if (!_primitives.TryGetSelectionRef(
+            if (!_renderScene.TryGetSelectionRef(
                     selection.Primitive,
                     selection.Part,
                     out Gpu.PrimitiveType type,

@@ -3,10 +3,10 @@ using Pathetic.Renderer.Bvh;
 
 namespace Pathetic.Renderer.Primitives;
 
-[PrimitiveAdapter(typeof(Gpu.Sphere))]
-public sealed class SpherePrimitiveAdapter(
+[PrimitiveBaker(typeof(Gpu.Sphere))]
+public sealed class SphereBaker(
     SparseSet<Gpu.Sphere> primitives,
-    MaterialLibrary materials) : IPrimitiveAdapter, IBvhPrimitiveSource, IPrimitiveHitResolver, IPrimitiveLightResolver
+    MaterialLibrary materials) : IPrimitiveBaker, IBvhPrimitiveSource, IPrimitiveHitResolver, IPrimitiveLightResolver
 {
     private readonly Dictionary<PrimitiveInstanceId, Entry> _entries = [];
 
@@ -24,12 +24,28 @@ public sealed class SpherePrimitiveAdapter(
         Revision++;
     }
 
-    public void Update(PrimitiveInstance instance)
+    public void Update(PrimitiveInstance instance, PrimitiveChange changes)
     {
         if (!_entries.TryGetValue(instance.Id, out Entry entry))
             return;
 
         primitives.Update(entry.Handle, Build(instance));
+        _entries[instance.Id] = entry with { Instance = instance };
+        Revision++;
+    }
+
+    public void UpdateTransform(PrimitiveInstance instance)
+    {
+        if (!_entries.TryGetValue(instance.Id, out Entry entry))
+            return;
+
+        var sphere = (Gpu.Sphere)instance.Primitive;
+        primitives.Update(entry.Handle, new Gpu.Sphere
+        {
+            Center = instance.Transform.Position,
+            Radius = sphere.Radius,
+            MaterialId = materials.GetOrAdd(entry.Instance.Material)
+        });
         _entries[instance.Id] = entry with { Instance = instance };
         Revision++;
     }

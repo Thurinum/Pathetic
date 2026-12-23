@@ -4,11 +4,11 @@ using Pathetic.Renderer.MeshTransforms;
 
 namespace Pathetic.Renderer.Primitives;
 
-[PrimitiveAdapter(typeof(MeshPrimitive))]
-public sealed class MeshPrimitiveAdapter(
+[PrimitiveBaker(typeof(MeshPrimitive))]
+public sealed class MeshBaker(
     SparseSet<Gpu.Triangle> triangles,
     MaterialLibrary materials,
-    MeshTransformLibrary transforms) : IPrimitiveAdapter, IBvhPrimitiveSource, IPrimitiveHitResolver, IPrimitiveLightResolver
+    MeshTransformLibrary transforms) : IPrimitiveBaker, IBvhPrimitiveSource, IPrimitiveHitResolver, IPrimitiveLightResolver
 {
     private sealed class MeshState
     {
@@ -33,7 +33,7 @@ public sealed class MeshPrimitiveAdapter(
         Revision++;
     }
 
-    public void Update(PrimitiveInstance instance)
+    public void Update(PrimitiveInstance instance, PrimitiveChange changes)
     {
         if (!_states.TryGetValue(instance.Id, out MeshState? state))
             return;
@@ -67,6 +67,16 @@ public sealed class MeshPrimitiveAdapter(
             state.MaterialId = materialId;
         }
 
+        Revision++;
+    }
+
+    public void UpdateTransform(PrimitiveInstance instance)
+    {
+        if (!_states.TryGetValue(instance.Id, out MeshState? state))
+            return;
+
+        state.Instance = instance;
+        transforms.Update(state.TransformId, MeshTransformExtensions.FromMatrix(instance.Transform.ToMatrix()));
         Revision++;
     }
 
