@@ -1,6 +1,6 @@
 using Pathetic.Renderer.Buffers;
 
-namespace DemoApp.MeshTransforms;
+namespace Pathetic.Renderer.MeshTransforms;
 
 public sealed class MeshTransformLibrary(StructuredBuffer<Gpu.MeshTransform> transforms)
 {

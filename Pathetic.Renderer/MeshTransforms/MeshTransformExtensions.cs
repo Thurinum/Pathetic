@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace DemoApp.MeshTransforms;
+namespace Pathetic.Renderer.MeshTransforms;
 
 public static class MeshTransformExtensions
 {

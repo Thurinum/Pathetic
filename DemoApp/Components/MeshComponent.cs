@@ -1,8 +1,8 @@
 using System.Numerics;
-using DemoApp.MeshTransforms;
 using Pathetic.Renderer;
 using Pathetic.Renderer.Assets;
 using Pathetic.Renderer.Buffers;
+using Pathetic.Renderer.MeshTransforms;
 using Pathetic.SceneGraph;
 using Pathetic.SceneGraph.Components;
 

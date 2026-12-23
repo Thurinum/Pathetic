@@ -1,9 +1,9 @@
-using DemoApp.MeshTransforms;
 using Microsoft.Extensions.DependencyInjection;
 using Pathetic.Renderer;
 using Pathetic.Renderer.Assets;
 using Pathetic.Renderer.Bvh;
 using Pathetic.Renderer.DI;
+using Pathetic.Renderer.MeshTransforms;
 using Pathetic.Renderer.Resources;
 
 namespace DemoApp.DI;
