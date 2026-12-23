@@ -7,6 +7,7 @@
   <Project Path="Pathetic.Renderer/Pathetic.Renderer.csproj" />
   <Project Path="Pathetic.Renderer.BlinnPhong/Pathetic.Renderer.BlinnPhong.csproj" />
   <Project Path="Pathetic.Renderer.PathTracer/Pathetic.Renderer.PathTracer.csproj" />
+  <Project Path="Pathetic.Renderer.PathTracer.Editor/Pathetic.Renderer.PathTracer.Editor.csproj" />
   <Project Path="Pathetic.SceneGraph/Pathetic.SceneGraph.csproj" />
   <Project Path="Pathetic.Renderer.Shaders.Generator/Pathetic.Renderer.Shaders.Generator.csproj" />
 </Solution>

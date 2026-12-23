@@ -157,21 +157,27 @@ if (!File.Exists(editorAssemblyPath))
     return 1;
 }
 
-resolvers.Add((Path.GetDirectoryName(editorAssemblyPath) ?? editorsPath, new AssemblyDependencyResolver(editorAssemblyPath)));
-Assembly editorAssembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(editorAssemblyPath);
-editorAssemblies.Add(editorAssembly);
-
 int editorModuleCount = 0;
 
-foreach (Type type in editorAssembly.GetTypes().Where(type => typeof(IEditorModule).IsAssignableFrom(type) && type is { IsAbstract: false, IsInterface: false }))
+foreach (string path in Directory.GetFiles(editorsPath, "*.Editor.dll", SearchOption.TopDirectoryOnly).Order(StringComparer.OrdinalIgnoreCase))
 {
-    ((IEditorModule)Activator.CreateInstance(type)!).ConfigureServices(builder.Services);
-    editorModuleCount++;
+    resolvers.Add((Path.GetDirectoryName(path) ?? editorsPath, new AssemblyDependencyResolver(path)));
+    AssemblyName candidateName = AssemblyName.GetAssemblyName(path);
+    Assembly? assembly = AppDomain.CurrentDomain.GetAssemblies()
+        .FirstOrDefault(loaded => string.Equals(loaded.GetName().Name, candidateName.Name, StringComparison.OrdinalIgnoreCase));
+    assembly ??= AssemblyLoadContext.Default.LoadFromAssemblyPath(path);
+    editorAssemblies.Add(assembly);
+
+    foreach (Type type in assembly.GetTypes().Where(type => typeof(IEditorModule).IsAssignableFrom(type) && type is { IsAbstract: false, IsInterface: false }))
+    {
+        ((IEditorModule)Activator.CreateInstance(type)!).ConfigureServices(builder.Services);
+        editorModuleCount++;
+    }
 }
 
 if (editorModuleCount == 0)
 {
-    Console.Error.WriteLine($"Editor assembly '{editorAssemblyPath}' contains no {nameof(IEditorModule)} implementation.");
+    Console.Error.WriteLine($"No {nameof(IEditorModule)} implementations found in '{editorsPath}'.");
     return 1;
 }
 
