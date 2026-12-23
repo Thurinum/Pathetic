@@ -11,6 +11,10 @@
         <SlangGeneratorGlobalPropertiesToRemove>RuntimeIdentifier;SelfContained;PublishSingleFile;PublishTrimmed;PublishAot;PublishReadyToRun;PublishSelfContained;PublishRuntimeIdentifier</SlangGeneratorGlobalPropertiesToRemove>
     </PropertyGroup>
 
+    <ItemGroup Condition="'$(SlangShaderDirectoryPath)' != ''">
+        <SlangShaderDirectory Include="$(SlangShaderDirectoryPath)" />
+    </ItemGroup>
+
     <ItemGroup Condition="'@(SlangShaderDirectory)' != ''">
         <SlangShaderImportDirectory Include="$(MSBuildThisFileDirectory)../Pathetic.Renderer/Shaders" Condition="Exists('$(MSBuildThisFileDirectory)../Pathetic.Renderer/Shaders')" />
         <SlangShaderImportDirectory Include="$(MSBuildThisFileDirectory)../shaders" Condition="Exists('$(MSBuildThisFileDirectory)../shaders')" />

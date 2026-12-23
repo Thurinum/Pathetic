@@ -3,15 +3,12 @@
     <PropertyGroup>
         <RootNamespace>Pathetic.Renderer</RootNamespace>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <SlangShaderDirectoryPath>Shaders</SlangShaderDirectoryPath>
     </PropertyGroup>
 
     <ItemGroup>
       <Using Include="Pathetic.Renderer.Shaders.Gpu" Alias="Gpu" />
       <Using Include="Pathetic.Renderer.Shaders.Gpu.SceneChange" Alias="SceneChange" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <SlangShaderDirectory Include="Shaders" />
     </ItemGroup>
 
     <ItemGroup>
