@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using DemoApp.Components.Camera;
 using DemoApp.Input;
 using Pathetic.Renderer.Buffers;
+using Pathetic.Renderer.Camera;
 using Pathetic.Renderer.Raycast;
 using Pathetic.Renderer.Utils;
 

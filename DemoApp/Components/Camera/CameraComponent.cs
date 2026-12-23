@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using Microsoft.Extensions.Options;
+using Pathetic.Renderer.Camera;
 using Pathetic.SceneGraph;
 using Pathetic.SceneGraph.Components;
 

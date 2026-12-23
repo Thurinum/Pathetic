@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Pathetic.Profiling.Gpu;
 using Pathetic.Renderer.Buffers;
+using Pathetic.Renderer.Camera;
 using Pathetic.Renderer.Graph;
 #if PROFILING
 using Pathetic.Renderer.Profiling;
@@ -86,6 +87,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ImGuiHost>();
             services.AddSingleton<RenderGraphHost>();
             services.AddSingleton<RenderDebugSettings>();
+            services.AddStructuredBuffer<CameraProvider>();
             services.AddSingleton<RaycastService>();
             services.AddSingleton<SceneLights>();
             services.AddSingleton<IResourceUploader>(sp => new LightBufferUploader(

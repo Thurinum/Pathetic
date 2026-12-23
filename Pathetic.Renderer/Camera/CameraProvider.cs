@@ -1,13 +1,14 @@
-﻿using System.Numerics;
+using System.Numerics;
 using NeoVeldrid;
-using Pathetic.Renderer;
 using Pathetic.Renderer.Graph;
 using Pathetic.Renderer.Resources;
 
-namespace DemoApp.Components.Camera;
+namespace Pathetic.Renderer.Camera;
 
 public sealed class CameraProvider(RenderWindow window) : IResourceUploader
 {
+    public const string ResourceName = "camera";
+
     private Gpu.Camera _data;
 
     public void Set(in Gpu.Camera data)
@@ -34,7 +35,7 @@ public sealed class CameraProvider(RenderWindow window) : IResourceUploader
 
     public IReadOnlyList<IResourceSpec> Resources { get; } =
     [
-        UniformBufferSpec.Of<Gpu.Camera>(Gpu.Bindings.PathTracer.Camera)
+        UniformBufferSpec.Of<Gpu.Camera>(new Gpu.UniformBufferName(ResourceName))
     ];
 
     public SceneChange DirtyChanges { get; private set; } = SceneChange.All;

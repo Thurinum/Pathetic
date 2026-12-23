@@ -1,4 +1,3 @@
-using DemoApp.Components.Camera;
 using DemoApp.MeshTransforms;
 using Microsoft.Extensions.DependencyInjection;
 using Pathetic.Renderer;
@@ -24,7 +23,6 @@ public static class SceneRenderingExtensions
             services.AddSingleton<MaterialLibrary>();
             services.AddSingleton<MeshTransformLibrary>();
             services.AddSingleton<ObjLoader>();
-            services.AddStructuredBuffer<CameraProvider>();
 
             services.AddSingleton<SceneBvh>();
             services.AddBvhUploader<Gpu.BvhNode>(Gpu.Bindings.PathTracer.BvhNodes, scene => scene.Nodes);
