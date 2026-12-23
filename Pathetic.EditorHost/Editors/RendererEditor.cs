@@ -3,10 +3,10 @@ using Microsoft.Extensions.Options;
 using Pathetic.Renderer;
 using Pathetic.Renderer.Tonemapping;
 
-namespace Pathetic.App.Editor;
+namespace Pathetic.EditorHost.Editors;
 
 public sealed class RendererEditor(
-    IOptions<TonemappingOptions> tonemapping) : Pathetic.EditorHost.Editor<RenderDebugSettings>
+    IOptions<TonemappingOptions> tonemapping) : Editor<RenderDebugSettings>
 {
     private static readonly (Tonemapper Value, string Label)[] Tonemappers =
     [

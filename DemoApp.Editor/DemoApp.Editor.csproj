@@ -7,14 +7,12 @@
     <ItemGroup>
         <Using Include="Pathetic.Renderer.Shaders.Gpu" Alias="Gpu" />
         <Using Include="Pathetic.Renderer.Shaders.Gpu.SceneChange" Alias="SceneChange" />
-        <Using Include="Pathetic.Renderer.Shaders.Gpu.Tonemapper" Alias="Tonemapper" />
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\DemoApp\DemoApp.csproj" />
         <ProjectReference Include="..\Pathetic.EditorHost\Pathetic.EditorHost.csproj" />
         <ProjectReference Include="..\Pathetic.Renderer.PathTracer.Editor\Pathetic.Renderer.PathTracer.Editor.csproj" />
-        <ProjectReference Include="..\Pathetic.Profiling\Pathetic.Profiling.csproj" />
     </ItemGroup>
 
     <ItemGroup>

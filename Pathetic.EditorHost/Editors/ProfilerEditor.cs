@@ -3,7 +3,7 @@ using System.Numerics;
 using ImGuiNET;
 using Pathetic.Profiling.Statistics;
 
-namespace DemoApp.Editor;
+namespace Pathetic.EditorHost.Editors;
 
 public sealed class ProfilerEditor(ProfilerStats stats, ShaderCounterStats shaderCounters) : Pathetic.EditorHost.Editor<ProfilerStats>
 {

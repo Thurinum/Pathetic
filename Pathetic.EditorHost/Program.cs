@@ -184,6 +184,7 @@ if (editorModuleCount == 0)
 using var host = builder.Build();
 
 EditorHost editor = host.Services.GetRequiredService<EditorHost>();
+editor.Register(typeof(EditorHost).Assembly);
 foreach (Assembly assembly in editorAssemblies)
     editor.Register(assembly);
 
