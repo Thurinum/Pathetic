@@ -212,6 +212,8 @@ float EmissionMisWeight(PreviousBounce previousBounce, float3 position, HitResul
     return PowerHeuristic(previousBounce.MaterialPdf, lightPdf);
 }
 
+static const uint MaxBounces = 64;
+
 float3 Trace(Ray ray, inout Rng rng)
 {
     float3 light = 0.0;
@@ -219,7 +221,7 @@ float3 Trace(Ray ray, inout Rng rng)
 
     PreviousBounce previousBounce = PreviousBounce.Camera();
 
-    for (uint bounce = 0; ; ++bounce)
+    for (uint bounce = 0; bounce < MaxBounces; ++bounce)
     {
         PROFILE_RAY(bounce);
         HitResult bestHit = TraceBvh(ray, 1e30, false);
@@ -270,13 +272,13 @@ float3 Trace(Ray ray, inout Rng rng)
         previousBounce.Position = position;
         previousBounce.MaterialPdf = sample.IsIdeal != 0 ? 0.0 : sample.Pdf;
 
-        if (all(weight == 0.0))
+        if (all(weight == 0.0) || any(isnan(weight)) || any(isinf(weight)))
             break;
 
         if (bounce >= 3)
         {
-            float continuationProbability = min(0.95, max(0.05, max(weight.r, max(weight.g, weight.b))));
-            if (rng.Next() >= continuationProbability)
+            float continuationProbability = clamp(max(weight.r, max(weight.g, weight.b)), 0.05, 0.95);
+            if (isnan(continuationProbability) || isinf(continuationProbability) || rng.Next() >= continuationProbability)
                 break;
             weight /= continuationProbability;
         }
