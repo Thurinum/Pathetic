@@ -1,6 +1,6 @@
 using Pathetic.Renderer.Buffers;
 
-namespace DemoApp.Lighting;
+namespace Pathetic.Renderer.Lighting;
 
 public readonly record struct LightList(uint Version, Gpu.BvhPrimitiveRef[] Items);
 

@@ -8,6 +8,7 @@ using Pathetic.Renderer.Graph;
 using Pathetic.Renderer.Profiling;
 #endif
 using Pathetic.Renderer.Raycast;
+using Pathetic.Renderer.Lighting;
 using Pathetic.Renderer.Resources;
 using Pathetic.Renderer.Shaders;
 using Pathetic.Renderer.Shaders.Gpu;
@@ -86,6 +87,10 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<RenderGraphHost>();
             services.AddSingleton<RenderDebugSettings>();
             services.AddSingleton<RaycastService>();
+            services.AddSingleton<SceneLights>();
+            services.AddSingleton<IResourceUploader>(sp => new LightBufferUploader(
+                LightBufferUploader.ResourceName,
+                sp.GetRequiredService<SceneLights>()));
             services.AddWritableBuffer<Gpu.RaycastHit>(Gpu.Bindings.Raycast.RaycastHits);
             services.AddOptions<TonemappingOptions>()
                 .BindConfiguration(TonemappingOptions.Section)

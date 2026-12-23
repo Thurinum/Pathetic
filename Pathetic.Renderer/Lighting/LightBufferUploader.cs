@@ -3,10 +3,12 @@ using NeoVeldrid;
 using Pathetic.Renderer.Graph;
 using Pathetic.Renderer.Resources;
 
-namespace DemoApp.Lighting;
+namespace Pathetic.Renderer.Lighting;
 
 public sealed class LightBufferUploader(string name, SceneLights sceneLights) : IStructuredBufferSpec
 {
+    public const string ResourceName = "lights";
+
     private uint _uploadedVersion = uint.MaxValue;
     private bool _isForcedDirty;
 
