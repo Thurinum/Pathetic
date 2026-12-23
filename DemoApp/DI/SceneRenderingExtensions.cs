@@ -1,10 +1,10 @@
-using DemoApp.Bvh;
 using DemoApp.Components.Camera;
 using DemoApp.Lighting;
 using DemoApp.MeshTransforms;
 using Microsoft.Extensions.DependencyInjection;
 using Pathetic.Renderer;
 using Pathetic.Renderer.Assets;
+using Pathetic.Renderer.Bvh;
 using Pathetic.Renderer.DI;
 using Pathetic.Renderer.Resources;
 

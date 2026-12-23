@@ -1,7 +1,6 @@
 using System.Runtime.InteropServices;
-using Pathetic.Renderer.Bvh;
 
-namespace DemoApp.Bvh;
+namespace Pathetic.Renderer.Bvh;
 
 // Everything here only exists to be shown by the profiler.
 public sealed partial class SceneBvh

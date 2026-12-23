@@ -3,7 +3,7 @@ using NeoVeldrid;
 using Pathetic.Renderer.Graph;
 using Pathetic.Renderer.Resources;
 
-namespace DemoApp.Bvh;
+namespace Pathetic.Renderer.Bvh;
 
 public sealed class BvhBufferUploader<T>(string name, SceneBvh sceneBvh, Func<SceneBvh, T[]> selector) : IStructuredBufferSpec
     where T : unmanaged

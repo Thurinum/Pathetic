@@ -1,9 +1,7 @@
 using System.Numerics;
-using DemoApp.MeshTransforms;
-using Pathetic.Renderer.Bvh;
 using Pathetic.Renderer.Buffers;
 
-namespace DemoApp.Bvh;
+namespace Pathetic.Renderer.Bvh;
 
 public sealed partial class SceneBvh(
     StructuredBuffer<Gpu.Sphere> spheres,
@@ -117,7 +115,11 @@ public sealed partial class SceneBvh(
                 (corner & 2) == 0 ? bounds.Min.Y : bounds.Max.Y,
                 (corner & 4) == 0 ? bounds.Min.Z : bounds.Max.Z);
 
-            result = result.Include(transform.TransformPoint(point));
+            Vector3 transformed = point.X * transform.ForwardX
+                + point.Y * transform.ForwardY
+                + point.Z * transform.ForwardZ
+                + transform.ForwardOffset;
+            result = result.Include(transformed);
         }
 
         return result;
