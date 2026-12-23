@@ -25,18 +25,14 @@ public static class GameServiceCollectionExtensions
             AddOptions<SceneOptions>(services);
             AddOptions<CameraOptions>(services);
 
-            services.AddSingleton<RaycastService>();
-
             services.AddRenderer<PathTracerRenderer>();
             services.AddRenderer<BlinnPhongRenderer>();
             services.AddRenderer(graph => graph
-                .AddPass<RaycastPass>()
                 .AddPass<EditorSelectionMaskPass>()
                 .AddPass<EditorSelectionOutlinePass>());
 
             services.AddSceneRendering();
             services.AddSnapshotBuffer<Gpu.PrimitiveRef>(Gpu.Bindings.EditorSelectionMask.Selections);
-            services.AddWritableBuffer<Gpu.RaycastHit>(Gpu.Bindings.Raycast.RaycastHits);
 
             services.AddSceneGraph();
             services.AddScene<DefaultScene>();

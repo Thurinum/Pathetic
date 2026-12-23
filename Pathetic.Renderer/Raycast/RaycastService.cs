@@ -1,14 +1,7 @@
 using System.Numerics;
 using Pathetic.Renderer.Buffers;
 
-namespace DemoApp;
-
-public readonly record struct RaycastRequest(Gpu.Ray Ray, bool Toggle);
-
-public readonly record struct RaycastResponse(RaycastRequest Request, Gpu.RaycastHit Hit)
-{
-    public bool IsHit() => Hit.T < 1e29f;
-}
+namespace Pathetic.Renderer.Raycast;
 
 public sealed class RaycastService(GpuReadback<Gpu.RaycastHit> readback)
 {
@@ -17,8 +10,8 @@ public sealed class RaycastService(GpuReadback<Gpu.RaycastHit> readback)
     private readonly Queue<RaycastRequest> _queued = new();
     private RaycastRequest? _inFlight;
 
-    internal Gpu.Ray Request => _inFlight is { } inFlight 
-        ? inFlight.Ray 
+    internal Gpu.Ray Request => _inFlight is { } inFlight
+        ? inFlight.Ray
         : _queued.Count > 0 ? _queued.Peek().Ray : IdleRay;
 
     internal bool AwaitingResult => _inFlight is not null;

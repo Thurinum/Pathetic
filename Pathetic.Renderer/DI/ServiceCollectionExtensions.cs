@@ -7,6 +7,7 @@ using Pathetic.Renderer.Graph;
 #if PROFILING
 using Pathetic.Renderer.Profiling;
 #endif
+using Pathetic.Renderer.Raycast;
 using Pathetic.Renderer.Resources;
 using Pathetic.Renderer.Shaders;
 using Pathetic.Renderer.Shaders.Gpu;
@@ -84,6 +85,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ImGuiHost>();
             services.AddSingleton<RenderGraphHost>();
             services.AddSingleton<RenderDebugSettings>();
+            services.AddSingleton<RaycastService>();
+            services.AddWritableBuffer<Gpu.RaycastHit>(Gpu.Bindings.Raycast.RaycastHits);
             services.AddOptions<TonemappingOptions>()
                 .BindConfiguration(TonemappingOptions.Section)
                 .ValidateDataAnnotations()
@@ -100,6 +103,7 @@ public static class ServiceCollectionExtensions
                 var specBuilder = new RenderGraphSpecBuilder();
                 renderer.ConfigureRenderGraph(specBuilder);
                 specBuilder.AddPass<TonemapPass>();
+                specBuilder.AddPass<RaycastPass>();
 
                 foreach (RenderGraphContribution contribution in sp.GetServices<RenderGraphContribution>())
                     contribution.Configure(specBuilder);

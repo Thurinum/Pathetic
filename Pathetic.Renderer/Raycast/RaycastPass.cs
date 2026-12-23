@@ -1,13 +1,13 @@
-﻿using NeoVeldrid;
+using NeoVeldrid;
 using Pathetic.Renderer.Buffers;
 using Pathetic.Renderer.Graph;
 using Pathetic.Renderer.Resources;
 
-namespace DemoApp.RenderPasses;
+namespace Pathetic.Renderer.Raycast;
 
 public sealed class RaycastPass(RaycastService service, GpuReadback<Gpu.RaycastHit> readback) : RenderPass
 {
-    public override string ShaderModuleName => "Raycast";
+    public override string ShaderModuleName => Gpu.Bindings.Raycast.ModuleName;
 
     public override IReadOnlyList<IResourceSpec> Resources { get; } =
     [
