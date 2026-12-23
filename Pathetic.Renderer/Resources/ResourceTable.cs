@@ -2,6 +2,7 @@
 using System.Diagnostics.CodeAnalysis;
 using NeoVeldrid;
 using Pathetic.Renderer.Graph;
+using Pathetic.Renderer.Shaders.Gpu.Bindings;
 using Pathetic.Renderer.Utils;
 
 namespace Pathetic.Renderer.Resources;
@@ -20,6 +21,8 @@ internal sealed class ResourceTable : IResourceMetadata, IDisposable
     public ResourceTable()
     {
         Declare(UniformBufferSpec.Of<Gpu.FrameState>(Gpu.Bindings.FrameState.FrameStateResource));
+        Declare(new TextureSpec(Tonemap.HdrColor, PixelFormat.R32_G32_B32_A32_Float, TextureUsage.Sampled | TextureUsage.Storage, new AutoSize()));
+        Declare(new TextureSpec(Tonemap.Color, PixelFormat.B8_G8_R8_A8_UNorm, TextureUsage.Sampled | TextureUsage.Storage, new AutoSize()));
     }
 
     private SceneChange _pendingChanges;

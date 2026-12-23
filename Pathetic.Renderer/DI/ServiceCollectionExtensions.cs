@@ -10,6 +10,8 @@ using Pathetic.Renderer.Profiling;
 using Pathetic.Renderer.Resources;
 using Pathetic.Renderer.Shaders;
 using Pathetic.Renderer.Shaders.Gpu;
+using Pathetic.Renderer.Shaders.Gpu.Bindings;
+using Pathetic.Renderer.Tonemapping;
 
 namespace Pathetic.Renderer.DI;
 
@@ -61,8 +63,12 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IResourceUploader>(sp => sp.GetRequiredService<WritableBufferSpec<T>>());
         }
         
-        public IServiceCollection AddRenderer(Action<RenderGraphSpecBuilder> configureGraph)
+        public IServiceCollection AddRenderer()
         {
+            if (services.Any(descriptor => descriptor.ServiceType == typeof(RendererCoreRegistration)))
+                return services;
+
+            services.AddSingleton<RendererCoreRegistration>();
             services.AddSingleton<PrecompiledShaderLibrary>();
 
             services.TryAddSingleton<IGpuTimer, NullGpuTimer>();
@@ -77,11 +83,51 @@ public static class ServiceCollectionExtensions
             services.AddSingleton(typeof(GpuReadback<>));
             services.AddSingleton<ImGuiHost>();
             services.AddSingleton<RenderGraphHost>();
-            
-            var specBuilder = new RenderGraphSpecBuilder();
-            configureGraph(specBuilder);
-            services.AddSingleton(Options.Create(specBuilder.Build()));
-            
+            services.AddSingleton<RenderDebugSettings>();
+            services.AddOptions<TonemappingOptions>()
+                .BindConfiguration(TonemappingOptions.Section)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
+            services.AddSingleton<IOptions<RenderGraphSpec>>(sp =>
+            {
+                RendererOptions options = sp.GetRequiredService<IOptions<RendererOptions>>().Value;
+                IRenderer[] renderers = [.. sp.GetServices<IRenderer>()];
+
+                IRenderer renderer = renderers.FirstOrDefault(candidate => string.Equals(candidate.Name, options.ActiveRenderer, StringComparison.OrdinalIgnoreCase))
+                    ?? throw new InvalidOperationException($"Renderer '{options.ActiveRenderer}' is not registered. Available renderers: {string.Join(", ", renderers.Select(candidate => candidate.Name))}.");
+
+                var specBuilder = new RenderGraphSpecBuilder();
+                renderer.ConfigureRenderGraph(specBuilder);
+                specBuilder.AddPass<TonemapPass>();
+
+                foreach (RenderGraphContribution contribution in sp.GetServices<RenderGraphContribution>())
+                    contribution.Configure(specBuilder);
+
+                specBuilder.Present(Tonemap.Color);
+                return Options.Create(specBuilder.Build());
+            });
+
+            return services;
+        }
+
+        public IServiceCollection AddRenderer(IRenderer renderer)
+        {
+            services.AddRenderer();
+            renderer.ConfigureServices(services);
+            services.AddSingleton(renderer);
+            return services;
+        }
+
+        public IServiceCollection AddRenderer<T>() where T : class, IRenderer, new()
+        {
+            return services.AddRenderer(new T());
+        }
+
+        public IServiceCollection AddRenderer(Action<RenderGraphSpecBuilder> configureGraph)
+        {
+            services.AddRenderer();
+            services.AddSingleton(new RenderGraphContribution(configureGraph));
             return services;
         }
     }

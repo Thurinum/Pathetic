@@ -1,13 +1,12 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Pathetic.Renderer;
+using System.ComponentModel.DataAnnotations;
 
-namespace DemoApp.RenderPasses;
+namespace Pathetic.Renderer.PathTracer;
 
 public sealed record PathTracerOptions : IConfig
 {
     public static string Section => "PathTracer";
-    
-    [Range(1, 64)] 
+
+    [Range(1, 64)]
     public uint SamplesPerPixel { get; set; } = 4;
 
     [Range(1, 64)]

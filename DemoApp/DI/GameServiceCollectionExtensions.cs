@@ -8,7 +8,9 @@ using DemoApp.Scenes.DI;
 using Pathetic.Input.DI;
 using Pathetic.Profiling.DI;
 using Pathetic.Renderer;
+using Pathetic.Renderer.BlinnPhong;
 using Pathetic.Renderer.DI;
+using Pathetic.Renderer.PathTracer;
 using Pathetic.SceneGraph.DI;
 
 namespace DemoApp.DI;
@@ -20,24 +22,17 @@ public static class GameServiceCollectionExtensions
         public IServiceCollection AddGame()
         {
             AddOptions<RendererOptions>(services);
-            AddOptions<PathTracerOptions>(services);
-            AddOptions<TemporalAccumulationOptions>(services);
-            AddOptions<TonemappingOptions>(services);
             AddOptions<SceneOptions>(services);
             AddOptions<CameraOptions>(services);
 
-            services.AddSingleton<RenderDebugSettings>();
-            services.AddSingleton<ConvergenceController>();
             services.AddSingleton<RaycastService>();
 
+            services.AddRenderer<PathTracerRenderer>();
+            services.AddRenderer<BlinnPhongRenderer>();
             services.AddRenderer(graph => graph
-                // .AddPass<CirclesPass>()
-                .AddPass<PathTracerPass>()
-                .AddPass<TemporalAccumulationPass>()
                 .AddPass<RaycastPass>()
                 .AddPass<EditorSelectionMaskPass>()
-                .AddPass<EditorSelectionOutlinePass>()
-                .Present(Gpu.Bindings.TemporalAccumulation.Color));
+                .AddPass<EditorSelectionOutlinePass>());
 
             services.AddSceneRendering();
             services.AddSnapshotBuffer<Gpu.PrimitiveRef>(Gpu.Bindings.EditorSelectionMask.Selections);

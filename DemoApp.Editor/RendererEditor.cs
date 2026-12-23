@@ -1,6 +1,8 @@
 using ImGuiNET;
 using Microsoft.Extensions.Options;
-using DemoApp.RenderPasses;
+using Pathetic.Renderer;
+using Pathetic.Renderer.PathTracer;
+using Pathetic.Renderer.Tonemapping;
 
 namespace Pathetic.App.Editor;
 

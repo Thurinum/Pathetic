@@ -6,6 +6,8 @@ public sealed record RendererOptions : IConfig
 {
     public static string Section => "Renderer";
 
+    public string ActiveRenderer { get; init; } = "PathTracer";
+
     public string WindowTitle { get; init; } = "Path Tracer";
     
     [Range(1, uint.MaxValue)]

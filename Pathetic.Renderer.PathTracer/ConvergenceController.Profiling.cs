@@ -1,4 +1,4 @@
-namespace DemoApp.RenderPasses;
+namespace Pathetic.Renderer.PathTracer;
 
 // Everything here only exists to be shown by the profiler.
 public sealed partial class ConvergenceController

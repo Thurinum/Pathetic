@@ -13,6 +13,7 @@
     <ItemGroup>
         <ProjectReference Include="..\DemoApp\DemoApp.csproj" />
         <ProjectReference Include="..\Pathetic.Editor\Pathetic.Editor.csproj" />
+        <ProjectReference Include="..\Pathetic.Renderer.PathTracer\Pathetic.Renderer.PathTracer.csproj" />
         <ProjectReference Include="..\Pathetic.Profiling\Pathetic.Profiling.csproj" />
     </ItemGroup>
 

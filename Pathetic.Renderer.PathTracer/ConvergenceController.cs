@@ -1,12 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace DemoApp.RenderPasses;
-
-public readonly record struct ConvergencePlan(
-    bool RunPathTracer,
-    bool ResetAccumulation,
-    uint SamplesPerPixel,
-    uint MaxFrames);
+namespace Pathetic.Renderer.PathTracer;
 
 public sealed partial class ConvergenceController(
     IOptions<TemporalAccumulationOptions> temporalAccumulation,

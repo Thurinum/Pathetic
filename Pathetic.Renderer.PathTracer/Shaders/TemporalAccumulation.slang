@@ -1,18 +1,15 @@
 module TemporalAccumulation;
 
 import CPUType;
-import Tonemapping.Tonemap;
 
 [CPUType("TemporalAccumulationParams")]
-struct Params 
-{ 
-    uint Reset; 
-    Tonemapper Tonemapper;
-    float Exposure;
+struct Params
+{
+    uint Reset;
     uint MaxFrames;
 }
 
-RWTexture2D<float4> color;
+RWTexture2D<float4> hdrColor;
 Texture2D<float4> pathTracerColor;
 RWTexture2D<float4> accumImage;
 ConstantBuffer<Params> params;
@@ -22,9 +19,9 @@ ConstantBuffer<Params> params;
 void main(uint3 dispatchThreadId : SV_DispatchThreadID)
 {
     uint2 frameSize;
-    color.GetDimensions(frameSize.x, frameSize.y);
+    hdrColor.GetDimensions(frameSize.x, frameSize.y);
     uint2 pixel = dispatchThreadId.xy;
-    if (any(pixel >= frameSize)) 
+    if (any(pixel >= frameSize))
         return;
 
     float3 estimate = pathTracerColor.Load(int3(pixel, 0)).rgb;
@@ -35,9 +32,6 @@ void main(uint3 dispatchThreadId : SV_DispatchThreadID)
         accum += float4(estimate, 1.0);
         accumImage[pixel] = accum;
     }
-    
-    float3 hdr = accum.rgb / max(accum.a, 1.0);
-    hdr *= exp2(params.Exposure);
-    float3 ldr = Tonemap(hdr, params.Tonemapper);
-    color[pixel] = float4(LinearToSRGB(ldr), 1.0);
+
+    hdrColor[pixel] = float4(accum.rgb / max(accum.a, 1.0), 1.0);
 }

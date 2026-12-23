@@ -1,6 +1,6 @@
-using Pathetic.Renderer;
+using Pathetic.Renderer.Shaders.Gpu;
 
-namespace DemoApp.RenderPasses;
+namespace Pathetic.Renderer.Tonemapping;
 
 public sealed record TonemappingOptions : IConfig
 {

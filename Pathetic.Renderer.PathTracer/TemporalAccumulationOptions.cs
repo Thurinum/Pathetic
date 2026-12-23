@@ -1,12 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Pathetic.Renderer;
+using System.ComponentModel.DataAnnotations;
 
-namespace DemoApp.RenderPasses;
+namespace Pathetic.Renderer.PathTracer;
 
 public sealed record TemporalAccumulationOptions : IConfig
 {
     public static string Section => "TAA";
-    
+
     public bool Enabled { get; set; }
 
     [Range(0, 1_000_000)]

@@ -1,4 +1,4 @@
-namespace DemoApp.RenderPasses;
+namespace Pathetic.Renderer;
 
 public sealed class RenderDebugSettings
 {
