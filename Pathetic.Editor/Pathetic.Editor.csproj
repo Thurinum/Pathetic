@@ -6,6 +6,7 @@
         <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
         <RuntimeIdentifier>$(NETCoreSdkPortableRuntimeIdentifier)</RuntimeIdentifier>
         <SelfContained>false</SelfContained>
+        <SlangShaderDirectoryPath>Shaders</SlangShaderDirectoryPath>
     </PropertyGroup>
 
     <ItemGroup>

@@ -1,6 +1,6 @@
 using Pathetic.Renderer.Graph;
 
-namespace DemoApp.RenderPasses;
+namespace Pathetic.Editor.RenderPasses;
 
 public sealed class EditorSelectionOutlinePass : RenderPass
 {

@@ -1,6 +1,5 @@
 using DemoApp.Components.Camera;
 using DemoApp.Input;
-using DemoApp.RenderPasses;
 using DemoApp.Scenes;
 using DemoApp.Scenes.Catalog;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,12 +26,8 @@ public static class GameServiceCollectionExtensions
 
             services.AddRenderer<PathTracerRenderer>();
             services.AddRenderer<BlinnPhongRenderer>();
-            services.AddRenderer(graph => graph
-                .AddPass<EditorSelectionMaskPass>()
-                .AddPass<EditorSelectionOutlinePass>());
 
             services.AddSceneRendering();
-            services.AddSnapshotBuffer<Gpu.PrimitiveRef>(Gpu.Bindings.EditorSelectionMask.Selections);
 
             services.AddSceneGraph();
             services.AddScene<DefaultScene>();
