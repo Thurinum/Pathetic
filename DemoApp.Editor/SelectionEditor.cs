@@ -2,7 +2,7 @@ using ImGuiNET;
 
 namespace Pathetic.App.Editor;
 
-public sealed class SelectionEditor : Pathetic.EditorHost.Editor<SelectionTool>
+public sealed class SelectionEditor : EditorHost.Editor<SelectionTool>
 {
     private const string WindowTitle = "Selections";
 

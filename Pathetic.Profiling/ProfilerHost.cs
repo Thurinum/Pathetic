@@ -35,7 +35,7 @@ internal sealed partial class ProfilerHost : IHostedService, IDisposable
         _listener = new ActivityListener
         {
             ShouldListenTo = source => source.Name.StartsWith(ProfilingName.SourcePrefix, StringComparison.Ordinal),
-            Sample = static (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            Sample = static (ref _) => ActivitySamplingResult.AllDataAndRecorded,
             ActivityStopped = OnSpanStopped,
         };
     }

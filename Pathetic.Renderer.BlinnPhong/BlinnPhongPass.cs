@@ -6,11 +6,11 @@ namespace Pathetic.Renderer.BlinnPhong;
 
 public sealed class BlinnPhongPass(RenderDebugSettings debug) : RenderPass
 {
-    public override string ShaderModuleName => Pathetic.Renderer.Shaders.Gpu.Bindings.BlinnPhong.ModuleName;
+    public override string ShaderModuleName => Gpu.Bindings.BlinnPhong.ModuleName;
 
     public override IReadOnlyList<IResourceSpec> Resources { get; } =
     [
-        UniformBufferSpec.Of<Gpu.BlinnPhongParams>(Pathetic.Renderer.Shaders.Gpu.Bindings.BlinnPhong.Params),
+        UniformBufferSpec.Of<Gpu.BlinnPhongParams>(Gpu.Bindings.BlinnPhong.Params),
     ];
 
     public override void Upload(RenderContext ctx, DeviceBuffer buffer, bool resized)

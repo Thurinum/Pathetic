@@ -193,7 +193,7 @@ internal static class SlangReflectionMapper
             fields.Add(new FieldModel(fieldLayout.Name, (int)fieldLayout.GetOffset(), csType, enumName, nestedTypeName));
         }
 
-        return new TypeModel(cpuType.Name, (int)layout.GetSize(ParameterCategory.Uniform), fields);
+        return new TypeModel(cpuType.Name, (int)layout.GetSize(), fields);
     }
 
     private static EnumModel? ReadEnum(ShaderSource source, DeclReflection declaration)

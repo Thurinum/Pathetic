@@ -27,7 +27,7 @@ public static class ServiceCollectionExtensions
 
             foreach (InputContext context in inputContexts)
             {
-                services.AddSingleton<InputContext>(context);
+                services.AddSingleton(context);
             }
 
             services.AddSingleton<InputSystem>();

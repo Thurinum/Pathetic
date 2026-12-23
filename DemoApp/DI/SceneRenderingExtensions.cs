@@ -21,8 +21,8 @@ public static class SceneRenderingExtensions
             services.AddSingleton<ObjLoader>();
 
             services.AddSingleton<SceneBvh>();
-            services.AddBvhUploader<Gpu.BvhNode>(Gpu.Bindings.PathTracer.BvhNodes, scene => scene.Nodes);
-            services.AddBvhUploader<Gpu.BvhPrimitiveRef>(Gpu.Bindings.PathTracer.BvhPrimitiveRefs, scene => scene.PrimitiveRefs);
+            services.AddBvhUploader(Gpu.Bindings.PathTracer.BvhNodes, scene => scene.Nodes);
+            services.AddBvhUploader(Gpu.Bindings.PathTracer.BvhPrimitiveRefs, scene => scene.PrimitiveRefs);
 
             return services;
         }

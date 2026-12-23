@@ -94,7 +94,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IResourceUploader>(sp => new LightBufferUploader(
                 LightBufferUploader.ResourceName,
                 sp.GetRequiredService<SceneLights>()));
-            services.AddWritableBuffer<Gpu.RaycastHit>(Gpu.Bindings.Raycast.RaycastHits);
+            services.AddWritableBuffer<RaycastHit>(Gpu.Bindings.Raycast.RaycastHits);
             services.AddOptions<TonemappingOptions>()
                 .BindConfiguration(TonemappingOptions.Section)
                 .ValidateDataAnnotations()

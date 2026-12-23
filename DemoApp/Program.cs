@@ -26,4 +26,3 @@ using var host = builder.Build();
 await host.StartAsync();
 module.Run(host.Services, drawUi: null);
 await host.StopAsync();
-return;
