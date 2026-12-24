@@ -264,9 +264,9 @@ public sealed class ProfileInterceptorGenerator : IIncrementalGenerator
 
     private sealed record ResultTag(string TagName, string PropertyName);
 
-    private sealed record TagProblem(string Property, string Reason, string FilePath, TextSpan Span, LinePositionSpan LineSpan)
+    private sealed record TagProblem(string Property, string Reason, string FilePath, TextSpan TxtSpan, LinePositionSpan LineSpan)
     {
-        public Location ToLocation() => Location.Create(FilePath, Span, LineSpan);
+        public Location ToLocation() => Location.Create(FilePath, TxtSpan, LineSpan);
     }
 
     private sealed record CallSite(

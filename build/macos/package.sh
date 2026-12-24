@@ -19,7 +19,7 @@ rm -rf "$PUBLISH" "$APP" "$ZIP"
 mkdir -p "$ARTIFACTS"
 
 # Self-contained: the .NET runtime ships inside the bundle, nothing to install.
-dotnet publish "$ROOT/Pathetic.App/Pathetic.App.csproj" \
+dotnet publish "$ROOT/DemoApp/DemoApp.csproj" \
     --configuration Release \
     --runtime "$RID" \
     --self-contained true \

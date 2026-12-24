@@ -2,20 +2,11 @@
 
     <PropertyGroup>
         <RootNamespace>Pathetic.SceneGraph</RootNamespace>
-        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="JetBrains.Annotations" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <ProjectReference Include="..\Pathetic.Input\Pathetic.Input.csproj" />
-      <ProjectReference Include="..\Pathetic.Renderer\Pathetic.Renderer.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <ProjectReference Include="..\Pathetic.Profiling\Pathetic.Profiling.csproj" OutputItemType="Analyzer" />
+        <PackageReference Include="JetBrains.Annotations" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     </ItemGroup>
 
 </Project>

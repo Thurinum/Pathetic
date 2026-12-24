@@ -8,9 +8,10 @@ namespace Pathetic.Renderer.Shaders.Generator.Compilation;
 
 internal static class SlangShaderCompiler
 {
-    public static ShaderCompilationResult Compile(ShaderSourceSet sources, bool profileCounters)
+    public static ShaderCompilationResult Compile(ShaderSourceSet sources, IReadOnlyList<string> includeDirectories, bool profileCounters)
     {
-        Session session = CreateSession(sources.Directories, profileCounters);
+        List<string> searchPaths = [.. sources.Directories, .. includeDirectories];
+        Session session = CreateSession(searchPaths, profileCounters);
 
         List<ModuleModel> modules = [];
         Dictionary<string, byte[]> spirvByModule = new(StringComparer.Ordinal);
@@ -29,16 +30,24 @@ internal static class SlangShaderCompiler
             modules.Add(SlangReflectionMapper.ReadModule(session, source, module, pipeline));
         }
 
-        ValidateGpuDeclarations(modules);
+        HashSet<string> enumNames = new(StringComparer.Ordinal);
+        HashSet<string> typeNames = new(StringComparer.Ordinal);
+
+        for (int i = 0; i < session.GetLoadedModuleCount(); i++)
+        {
+            Module loaded = session.GetLoadedModule(i);
+            SlangReflectionMapper.CollectTopLevelEnumNames(loaded, enumNames);
+            SlangReflectionMapper.CollectTopLevelCpuTypeNames(loaded, typeNames);
+        }
+
+        ValidateGpuDeclarations(modules, typeNames, enumNames);
 
         return new ShaderCompilationResult(modules, spirvByModule);
     }
 
-    private static void ValidateGpuDeclarations(IReadOnlyList<ModuleModel> modules)
+    private static void ValidateGpuDeclarations(IReadOnlyList<ModuleModel> modules, HashSet<string> typeNames, HashSet<string> enumNames)
     {
         HashSet<string> names = new(StringComparer.Ordinal);
-        HashSet<string> typeNames = new(StringComparer.Ordinal);
-        HashSet<string> enumNames = new(StringComparer.Ordinal);
 
         foreach (ModuleModel module in modules)
         {
@@ -126,10 +135,8 @@ internal static class SlangShaderCompiler
     private static (PipelineModel Pipeline, byte[] Spirv) CompileEntryPoint(Session session, Module module)
     {
         EntryPoint entryPoint = module.GetDefinedEntryPoint(0);
-
         ComponentType composite = session.CreateCompositeComponentType([module, entryPoint], out DiagnosticInfo componentDiagnostics);
         SlangDiagnostics.ThrowIfErrors(componentDiagnostics);
-
         ComponentType linked = composite.Link(out DiagnosticInfo linkDiagnostics);
         SlangDiagnostics.ThrowIfErrors(linkDiagnostics);
 

@@ -20,14 +20,12 @@ public abstract class Component : IComponentLifecycle, IDestroyable
     void IComponentLifecycle.LateSetup() { LateSetup(); IsFullySetup = true; }
     void IComponentLifecycle.Update(float deltaTime) { Update(deltaTime);}
     void IComponentLifecycle.LateUpdate(float deltaTime) { LateUpdate(deltaTime);}
-    void IComponentLifecycle.GUI() { GUI(); }
     void IComponentLifecycle.Cleanup() { Cleanup(); }
     
     protected virtual void Setup() {}
     protected virtual void LateSetup() {}
     protected virtual void Update(float deltaTime) {}
     protected virtual void LateUpdate(float deltaTime) {}
-    protected virtual void GUI() {}
     protected virtual void Cleanup() {}
 
     void IDestroyable.Destroy()

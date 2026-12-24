@@ -7,13 +7,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
         <PackageReference Include="Prowl.Slang" />
         <PackageReference Include="System.CommandLine" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Pathetic.Profiling\Pathetic.Profiling.csproj" />
+        <Compile Include="..\Pathetic.Profiling\Gpu\ShaderCounter.cs" Link="Compilation\ShaderCounter.cs" />
+        <Compile Include="..\Pathetic.Profiling\Gpu\ShaderCounterMacros.cs" Link="Compilation\ShaderCounterMacros.cs" />
     </ItemGroup>
 
 </Project>

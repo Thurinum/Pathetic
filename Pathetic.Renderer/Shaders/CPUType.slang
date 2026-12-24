@@ -11,3 +11,8 @@ public struct CPUTypeRefAttribute
 {
     string Namespace = "";
 }
+
+[__AttributeUsage(_AttributeTargets.Struct)]
+public struct PrimitiveAttribute
+{
+}

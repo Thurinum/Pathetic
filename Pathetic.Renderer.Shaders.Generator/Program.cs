@@ -11,6 +11,19 @@ Option<string[]> shaderDirectories = new("--shader-dirs")
     AllowMultipleArgumentsPerToken = true,
 };
 
+Option<string[]> includeDirectories = new("--include-dirs")
+{
+    Description = "Directories searched for imported .slang and .slangh files.",
+    Arity = ArgumentArity.ZeroOrMore,
+    AllowMultipleArgumentsPerToken = true,
+};
+
+Option<string> assemblyName = new("--assembly-name")
+{
+    Description = "Name of the assembly receiving the generated shader module registry.",
+    Required = true,
+};
+
 Option<string> output = new("--out")
 {
     Description = "Directory receiving the SPIR-V blobs and generated C#.",
@@ -24,6 +37,8 @@ Option<bool> profileCounters = new("--profile-counters")
 
 RootCommand root = new("Reflects Slang modules into C# and SPIR-V blobs.");
 root.Options.Add(shaderDirectories);
+root.Options.Add(includeDirectories);
+root.Options.Add(assemblyName);
 root.Options.Add(output);
 root.Options.Add(profileCounters);
 
@@ -33,6 +48,8 @@ root.SetAction(parseResult =>
     {
         ShaderGenerationPipeline.Run(new ShaderGenerationOptions(
             [.. parseResult.GetValue(shaderDirectories)!.Select(Path.GetFullPath)],
+            [.. (parseResult.GetValue(includeDirectories) ?? []).Select(Path.GetFullPath)],
+            parseResult.GetValue(assemblyName)!,
             Path.GetFullPath(parseResult.GetValue(output)!),
             parseResult.GetValue(profileCounters)));
 

@@ -38,6 +38,24 @@ internal static class SlangReflectionMapper
         [4] = "global::System.Numerics.Vector4",
     };
 
+    public static void CollectTopLevelEnumNames(Module module, HashSet<string> names)
+    {
+        foreach (DeclReflection declaration in module.GetModuleReflection().Children)
+        {
+            if (declaration.Kind == SlangEnumDeclKind && !string.IsNullOrWhiteSpace(declaration.Name))
+                names.Add(declaration.Name);
+        }
+    }
+
+    public static void CollectTopLevelCpuTypeNames(Module module, HashSet<string> names)
+    {
+        foreach (DeclReflection declaration in module.GetModuleReflection().Children)
+        {
+            if (declaration.Kind == DeclKind.Struct && ReadCpuTypeAttribute(declaration.Type) is { } cpuType)
+                names.Add(cpuType.Name);
+        }
+    }
+
     public static ModuleModel ReadModule(Session session, ShaderSource source, Module module, PipelineModel? pipeline)
     {
         List<ResourceBinding> bindings = [];
@@ -68,7 +86,12 @@ internal static class SlangReflectionMapper
                 VariableReflection variable = declaration.AsVariable();
 
                 if (GetBindingKind(variable.Type) is { } kind)
-                    bindings.Add(new ResourceBinding(variable.Name, kind));
+                {
+                    string? primitiveType = kind is BindingKind.Buffer or BindingKind.MutableBuffer
+                        ? ReadPrimitiveBindingTypeName(variable.Type)
+                        : null;
+                    bindings.Add(new ResourceBinding(variable.Name, kind, primitiveType));
+                }
             }
         }
 
@@ -175,7 +198,7 @@ internal static class SlangReflectionMapper
             fields.Add(new FieldModel(fieldLayout.Name, (int)fieldLayout.GetOffset(), csType, enumName, nestedTypeName));
         }
 
-        return new TypeModel(cpuType.Name, (int)layout.GetSize(ParameterCategory.Uniform), fields);
+        return new TypeModel(cpuType.Name, (int)layout.GetSize(), fields);
     }
 
     private static EnumModel? ReadEnum(ShaderSource source, DeclReflection declaration)
@@ -194,6 +217,42 @@ internal static class SlangReflectionMapper
             cases.Add(new EnumCaseModel(field.Name, field.GetDefaultValueInt()));
 
         return new EnumModel(declaration.Name, underlyingType, isUnsigned, HasFlagsAttribute(type), cases);
+    }
+
+    private static string? ReadPrimitiveBindingTypeName(TypeReflection type)
+    {
+        while (type.Kind == TypeKind.Array)
+            type = type.ElementType;
+
+        if (type.Kind is not (TypeKind.Resource or TypeKind.ShaderStorageBuffer or TypeKind.TextureBuffer))
+            return null;
+
+        if (type.ResourceShape != ResourceShape.StructuredBuffer)
+            return null;
+
+        TypeReflection elementType = type.ElementType;
+
+        if (elementType.Kind != TypeKind.Struct)
+            return null;
+
+        if (ReadCpuTypeAttribute(elementType) is not { } cpuType)
+            return null;
+
+        if (!HasAttribute(elementType, "Primitive"))
+            return null;
+
+        return cpuType.Name;
+    }
+
+    private static bool HasAttribute(TypeReflection type, string name)
+    {
+        foreach (Attribute attribute in type.UserAttributes)
+        {
+            if (string.Equals(attribute.Name, name, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
     }
 
     private static bool HasFlagsAttribute(TypeReflection type)
