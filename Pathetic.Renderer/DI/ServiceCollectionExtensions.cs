@@ -1,8 +1,10 @@
+using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Pathetic.Profiling.Gpu;
 using Pathetic.Renderer.Buffers;
+using Pathetic.Renderer.Bvh;
 using Pathetic.Renderer.Camera;
 using Pathetic.Renderer.Graph;
 #if PROFILING
@@ -11,6 +13,7 @@ using Pathetic.Renderer.Profiling;
 using Pathetic.Renderer.Raycast;
 using Pathetic.Renderer.Lighting;
 using Pathetic.Renderer.MeshTransforms;
+using Pathetic.Renderer.Primitives;
 using Pathetic.Renderer.Resources;
 using Pathetic.Renderer.Shaders;
 using Pathetic.Renderer.Shaders.Gpu;
@@ -89,12 +92,22 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<RenderGraphHost>();
             services.AddSingleton<RenderDebugSettings>();
             services.AddStructuredBuffer<CameraProvider>();
+            services.AddStructuredBuffer<Gpu.MeshTransform>(SceneBuffers.MeshTransforms);
+            services.AddStructuredBuffer<Gpu.Material>(SceneBuffers.Materials);
+            services.AddSingleton<SceneBvh>();
+            AddBvhUploader<Gpu.BvhNode>(services, SceneBuffers.BvhNodes, scene => scene.Nodes);
+            AddBvhUploader<Gpu.BvhPrimitiveRef>(services, SceneBuffers.BvhPrimitiveRefs, scene => scene.PrimitiveRefs);
             services.AddSingleton<RaycastService>();
+            services.AddSingleton<IRaycastService>(sp => sp.GetRequiredService<RaycastService>());
             services.AddSingleton<SceneLights>();
             services.AddSingleton<IResourceUploader>(sp => new LightBufferUploader(
-                LightBufferUploader.ResourceName,
+                SceneBuffers.Lights,
                 sp.GetRequiredService<SceneLights>()));
-            services.AddWritableBuffer<RaycastHit>(Gpu.Bindings.Raycast.RaycastHits);
+            services.AddWritableBuffer<RaycastHit>(SceneBuffers.RaycastHits);
+            services.AddSingleton<ScenePrimitiveStore>();
+            services.AddSingleton(new PrimitiveBindingCatalog());
+            services.AddSingleton<RenderScene>();
+            services.AddSingleton<RenderSceneBuilder>();
             services.AddOptions<TonemappingOptions>()
                 .BindConfiguration(TonemappingOptions.Section)
                 .ValidateDataAnnotations()
@@ -133,6 +146,17 @@ public static class ServiceCollectionExtensions
         {
             services.AddRenderer();
             renderer.ConfigureServices(services);
+
+            Assembly rendererAssembly = renderer.GetType().Assembly;
+            var adapters = new RendererPrimitiveBindings(renderer.Name, rendererAssembly);
+
+            foreach (ShaderPrimitiveBindingAttribute binding in rendererAssembly.GetCustomAttributes<ShaderPrimitiveBindingAttribute>())
+            {
+                RegisterPrimitiveBinding(services, binding);
+                adapters.Add(binding.PrimitiveType, binding.BufferName);
+            }
+
+            services.AddSingleton(adapters);
             services.AddSingleton(renderer);
             return services;
         }
@@ -148,5 +172,37 @@ public static class ServiceCollectionExtensions
             services.AddSingleton(new RenderGraphContribution(configureGraph));
             return services;
         }
+    }
+
+    private static void RegisterPrimitiveBinding(IServiceCollection services, ShaderPrimitiveBindingAttribute binding)
+    {
+        ServiceDescriptor? descriptor = services.FirstOrDefault(service => service.ServiceType == typeof(PrimitiveBindingCatalog));
+        var catalog = (PrimitiveBindingCatalog?)descriptor?.ImplementationInstance
+            ?? throw new InvalidOperationException("Primitive binding catalog is not initialized.");
+
+        if (!catalog.Register(binding.PrimitiveType, binding.BufferName))
+            return;
+
+        Type registrationType = typeof(PrimitiveBufferRegistration<>).MakeGenericType(binding.PrimitiveType);
+
+        try
+        {
+            var registration = (IPrimitiveBufferRegistration)Activator.CreateInstance(registrationType, binding.BufferName)!;
+            registration.Register(services);
+        }
+        catch (Exception exception)
+        {
+            throw new InvalidOperationException(
+                $"Could not register shader primitive binding for '{binding.PrimitiveType.FullName}'.", exception);
+        }
+    }
+
+    private static void AddBvhUploader<T>(
+        IServiceCollection services,
+        string resourceName,
+        Func<SceneBvh, T[]> selector) where T : unmanaged
+    {
+        services.AddSingleton(sp => new BvhBufferUploader<T>(resourceName, sp.GetRequiredService<SceneBvh>(), selector));
+        services.AddSingleton<IResourceUploader>(sp => sp.GetRequiredService<BvhBufferUploader<T>>());
     }
 }

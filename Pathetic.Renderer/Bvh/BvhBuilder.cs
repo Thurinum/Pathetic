@@ -1,3 +1,4 @@
+using Pathetic.Renderer.Primitives;
 namespace Pathetic.Renderer.Bvh;
 
 using System.Numerics;

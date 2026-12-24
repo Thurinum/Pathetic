@@ -1,4 +1,4 @@
-﻿using Pathetic.SceneGraph.Components;
+using Pathetic.SceneGraph.Components;
 
 namespace Pathetic.SceneGraph.Scenes;
 

@@ -15,7 +15,7 @@ public sealed class SelectionEditor : EditorHost.Editor<SelectionTool>
         if (Target is null)
             return;
 
-        string[] names = [.. Target.Selections.Select(selection => selection.Set.OwnerOf(selection.Handle)?.GetType().Name ?? "Unknown")];
+        string[] names = [.. Target.Selections.Select(selection => selection.Owner?.Name ?? "Unknown")];
 
         if (ImGui.Begin(WindowTitle))
             ImGui.ListBox("Selections", ref _selectedItem, names, names.Length);

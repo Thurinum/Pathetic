@@ -1,8 +1,8 @@
 using Pathetic.Renderer.Utils;
 using System.Numerics;
 using Microsoft.Extensions.Options;
-using NeoVeldrid;
 using Pathetic.Renderer;
+using NeoVeldrid;
 
 namespace DemoApp.Scenes.Catalog;
 

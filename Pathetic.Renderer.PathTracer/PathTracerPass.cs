@@ -24,14 +24,14 @@ public sealed class PathTracerPass(
 
         Gpu.PathTracerParams @params = new()
         {
-            PlaneCount = ctx.Resources.GetElementCount(Bindings.PathTracer.Planes),
-            SphereCount = ctx.Resources.GetElementCount(Bindings.PathTracer.Spheres),
-            TriangleCount = ctx.Resources.GetElementCount(Bindings.PathTracer.Triangles),
+            PlaneCount = ctx.Resources.GetElementCount(SceneBuffers.Planes),
+            SphereCount = ctx.Resources.GetElementCount(SceneBuffers.Spheres),
+            TriangleCount = ctx.Resources.GetElementCount(SceneBuffers.Triangles),
             SamplesPerPixel = plan.SamplesPerPixel,
-            BvhNodeCount = ctx.Resources.GetElementCount(Bindings.PathTracer.BvhNodes),
+            BvhNodeCount = ctx.Resources.GetElementCount(SceneBuffers.BvhNodes),
             DisplayNormals = debug.DisplayNormals ? 1u : 0u,
             SmoothShading = debug.SmoothShading ? 1u : 0u,
-            LightCount = ctx.Resources.GetElementCount(Bindings.PathTracer.Lights),
+            LightCount = ctx.Resources.GetElementCount(SceneBuffers.Lights),
         };
         ctx.Cmd.UpdateBuffer(buffer, 0, @params);
     }

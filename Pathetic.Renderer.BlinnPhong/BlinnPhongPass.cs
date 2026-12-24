@@ -17,13 +17,13 @@ public sealed class BlinnPhongPass(RenderDebugSettings debug) : RenderPass
     {
         Gpu.BlinnPhongParams @params = new()
         {
-            PlaneCount = ctx.Resources.GetElementCount(Gpu.Bindings.BlinnPhong.Planes),
-            SphereCount = ctx.Resources.GetElementCount(Gpu.Bindings.BlinnPhong.Spheres),
-            TriangleCount = ctx.Resources.GetElementCount(Gpu.Bindings.BlinnPhong.Triangles),
-            BvhNodeCount = ctx.Resources.GetElementCount(Gpu.Bindings.BlinnPhong.BvhNodes),
+            PlaneCount = ctx.Resources.GetElementCount(SceneBuffers.Planes),
+            SphereCount = ctx.Resources.GetElementCount(SceneBuffers.Spheres),
+            TriangleCount = ctx.Resources.GetElementCount(SceneBuffers.Triangles),
+            BvhNodeCount = ctx.Resources.GetElementCount(SceneBuffers.BvhNodes),
             DisplayNormals = debug.DisplayNormals ? 1u : 0u,
             SmoothShading = debug.SmoothShading ? 1u : 0u,
-            LightCount = ctx.Resources.GetElementCount(Gpu.Bindings.BlinnPhong.Lights),
+            LightCount = ctx.Resources.GetElementCount(SceneBuffers.Lights),
         };
         ctx.Cmd.UpdateBuffer(buffer, 0, @params);
     }

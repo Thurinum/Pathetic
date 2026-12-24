@@ -1,7 +1,7 @@
-using NeoVeldrid;
 using System.Numerics;
 using Microsoft.Extensions.Options;
 using Pathetic.Renderer;
+using NeoVeldrid;
 
 namespace DemoApp.Scenes.Catalog;
 

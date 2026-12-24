@@ -23,6 +23,7 @@ public interface ISurface
     SurfaceSample Sample(float2 randomNumbers);
 }
 
+[Primitive]
 [CPUType]
 public struct Sphere : ISurface
 {
@@ -50,6 +51,7 @@ public struct Sphere : ISurface
     }
 }
 
+[Primitive]
 [CPUType]
 public struct Plane : ISurface
 {
@@ -76,6 +78,7 @@ public struct Plane : ISurface
     }
 }
 
+[Primitive]
 [CPUType]
 public struct Triangle : ISurface
 {
