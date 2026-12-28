@@ -10,16 +10,15 @@ public sealed class RenderGraphFactory(
     IEnumerable<IResourceUploader> resourceUploaders,
     IGpuTimer gpuTimer)
 {
-    internal RenderGraph Create(RenderGraphSpec spec, GraphicsDevice device)
+    internal RenderGraph Create(RenderGraphSpec spec, GraphicsDevice device, uint width, uint height, PixelFormat targetFormat)
     {
         string presentTexture = RenderGraphValidator.ValidateSpec(spec);
 
         var resources = new ResourceTable();
         var passes = CreatePasses(spec, device);
 
-        var framebuffer = device.SwapchainFramebuffer;
-        CreateResources(device, framebuffer, resources, passes);
-        RenderGraphValidator.ValidatePresentTexture(presentTexture, resources, framebuffer);
+        CreateResources(device, width, height, resources, passes);
+        RenderGraphValidator.ValidatePresentTexture(presentTexture, resources, targetFormat);
         RenderGraphValidator.ValidatePassBindings(passes, resources);
         BindPassResources(device, passes, resources);
 
@@ -42,7 +41,8 @@ public sealed class RenderGraphFactory(
 
     private void CreateResources(
         GraphicsDevice device,
-        Framebuffer framebuffer,
+        uint width,
+        uint height,
         ResourceTable resources,
         List<PassEntry> passes)
     {
@@ -57,8 +57,7 @@ public sealed class RenderGraphFactory(
             }
         }
 
-        var target = framebuffer.ColorTargets[0].Target; // don't use framebuffer.Width, it's the requested not actual size
-        resources.Allocate(device, target.Width, target.Height);
+        resources.Allocate(device, width, height);
     }
 
     private static void BindPassResources(GraphicsDevice device, List<PassEntry> passes, ResourceTable resources)

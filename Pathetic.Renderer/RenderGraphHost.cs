@@ -16,7 +16,7 @@ public sealed class RenderGraphHost(RenderWindow window, IOptions<RenderGraphSpe
 
     public void Initialize()
     {
-        Graph = graphFactory.Create(graphSpec.Value, window.Device);
+        Graph = graphFactory.Create(graphSpec.Value, window.Device, window.FramebufferWidth, window.FramebufferHeight, window.TargetFormat);
         window.Resized += OnWindowResized;
         _initialized = true;
     }
@@ -24,7 +24,7 @@ public sealed class RenderGraphHost(RenderWindow window, IOptions<RenderGraphSpe
     [Profile]
     public void Render(float deltaTime)
     {
-        Graph.Render(window.Device, window.CommandList, deltaTime);
+        Graph.Render(window.Device, window.CommandList, deltaTime, window.FramebufferWidth, window.FramebufferHeight, window.TargetTexture);
     }
 
     private void OnWindowResized()

@@ -29,7 +29,8 @@ public class CameraControls(InputActions inputActions) : Component
 
     protected override void Update(float deltaTime)
     {
-        inputActions.EditorViewport.Context.Enabled = !ImGui.GetIO().WantCaptureMouse;
+        bool wantsCaptureMouse = ImGui.GetCurrentContext() != IntPtr.Zero && ImGui.GetIO().WantCaptureMouse;
+        inputActions.EditorViewport.Context.Enabled = !wantsCaptureMouse;
             
         Vector2 orbit = inputActions.EditorViewport.Orbit.Value;
         AzimuthDegrees -= orbit.X;
