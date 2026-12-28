@@ -5,10 +5,9 @@ using Bindings = Pathetic.Renderer.Shaders.Gpu.Bindings;
 
 namespace Pathetic.Renderer.PathTracer;
 
-public sealed class PathTracerPass(
-    ConvergenceController convergence,
-    RenderDebugSettings debug) : RenderPass
+public sealed class PathTracerPass(ConvergenceController convergence, RenderDebugSettings debug) : RenderPass
 {
+    // @TODO: We can probably generate this altogether. 
     public override string ShaderModuleName => Bindings.PathTracer.ModuleName;
 
     public override IReadOnlyList<IResourceSpec> Resources { get; } =

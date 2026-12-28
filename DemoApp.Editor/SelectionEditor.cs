@@ -1,25 +1,25 @@
-using ImGuiNET;
+using Pathetic.Editor.Ui;
 
 namespace Pathetic.App.Editor;
 
-public sealed class SelectionEditor : EditorHost.Editor<SelectionTool>
+public sealed class SelectionEditor : Pathetic.Editor.Editor<SelectionTool>
 {
     private const string WindowTitle = "Selections";
+    private const string ListLabel = "Selections";
 
     private int _selectedItem;
 
     public override string MenuPath => "View/Selection";
 
-    public override void Draw()
+    public override string Title => WindowTitle;
+
+    public override void Build(EditorUi ui)
     {
         if (Target is null)
             return;
 
         string[] names = [.. Target.Selections.Select(selection => selection.Owner?.Name ?? "Unknown")];
 
-        if (ImGui.Begin(WindowTitle))
-            ImGui.ListBox("Selections", ref _selectedItem, names, names.Length);
-
-        ImGui.End();
+        ui.ListBox(ListLabel, names, () => _selectedItem, value => _selectedItem = value);
     }
 }

@@ -5,12 +5,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Pathetic.EditorHost\Pathetic.EditorHost.csproj" />
+        <ProjectReference Include="..\Pathetic.Editor\Pathetic.Editor.csproj" />
         <ProjectReference Include="..\Pathetic.Renderer.PathTracer\Pathetic.Renderer.PathTracer.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <PackageReference Include="NeoVeldrid.ImGui" />
     </ItemGroup>
 
 </Project>

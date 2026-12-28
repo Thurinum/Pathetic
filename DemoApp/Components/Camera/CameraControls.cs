@@ -6,7 +6,7 @@ using Pathetic.SceneGraph.Components;
 
 namespace DemoApp.Components.Camera;
 
-public class CameraControls(InputActions input, ImGuiHost imgui) : Component
+public class CameraControls(InputActions input, IInputCapture inputCapture) : Component
 {
     private const float MinDistance = 0.1f;
     private const float MaxDistance = 100.0f;
@@ -27,7 +27,7 @@ public class CameraControls(InputActions input, ImGuiHost imgui) : Component
 
     protected override void Update(float deltaTime)
     {
-        input.EditorViewport.Context.Enabled = !imgui.WantsCaptureMouse;
+        input.EditorViewport.Context.Enabled = !inputCapture.WantsCaptureMouse;
             
         Vector2 orbit = input.EditorViewport.Orbit.Value;
         if (input.EditorViewport.Shift.Value)

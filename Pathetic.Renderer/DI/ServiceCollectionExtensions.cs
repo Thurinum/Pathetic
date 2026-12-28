@@ -88,7 +88,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<RenderGraphFactory>();
             services.AddSingleton<RenderWindow>();
             services.AddSingleton(typeof(GpuReadback<>));
-            services.AddSingleton<ImGuiHost>();
+            services.TryAddSingleton<IInputCapture, NullInputCapture>();
             services.AddSingleton<RenderGraphHost>();
             services.AddSingleton<RenderDebugSettings>();
             services.AddStructuredBuffer<CameraProvider>();
@@ -103,7 +103,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IResourceUploader>(sp => new LightBufferUploader(
                 SceneBuffers.Lights,
                 sp.GetRequiredService<SceneLights>()));
-            services.AddWritableBuffer<RaycastHit>(SceneBuffers.RaycastHits);
+            services.AddWritableBuffer<Gpu.RaycastHit>(SceneBuffers.RaycastHits);
             services.AddSingleton<ScenePrimitiveStore>();
             services.AddSingleton(new PrimitiveBindingCatalog());
             services.AddSingleton<RenderScene>();

@@ -38,7 +38,6 @@
         <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
         <PackageReference Include="NeoVeldrid" />
         <PackageReference Include="NeoVeldrid.ImageSharp" />
-        <PackageReference Include="NeoVeldrid.ImGui" />
         <PackageReference Include="NeoVeldrid.SPIRV" />
         <PackageReference Include="NeoVeldrid.StartupUtilities" />
     </ItemGroup>

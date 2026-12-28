@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Pathetic.EditorHost;
+namespace Pathetic.Editor;
 
 public interface IEditorModule
 {

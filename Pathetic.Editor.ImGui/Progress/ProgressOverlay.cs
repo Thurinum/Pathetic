@@ -1,7 +1,9 @@
 using System.Numerics;
 using ImGuiNET;
+using Pathetic.Editor.Progress;
+using static ImGuiNET.ImGui;
 
-namespace Pathetic.EditorHost.Progress;
+namespace Pathetic.Editor.ImGui.Progress;
 
 public sealed class ProgressOverlay(SlowTaskService tasks)
 {
@@ -30,36 +32,36 @@ public sealed class ProgressOverlay(SlowTaskService tasks)
             return;
 
         float height = count * BarHeight + (count - 1) * BarSpacing;
-        ImGuiViewportPtr viewport = ImGui.GetMainViewport();
+        ImGuiViewportPtr viewport = GetMainViewport();
 
         Vector2 position = viewport.WorkPos with { Y = viewport.WorkPos.Y + viewport.WorkSize.Y - height };
         Vector2 size = viewport.WorkSize with { Y = height };
 
-        ImGui.SetNextWindowPos(position);
-        ImGui.SetNextWindowSize(size);
+        SetNextWindowPos(position);
+        SetNextWindowSize(size);
 
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 0f);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, Vector2.Zero);
-        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(0, BarSpacing));
-        ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4(0, 0, 0, 0));
+        PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
+        PushStyleVar(ImGuiStyleVar.WindowRounding, 0f);
+        PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
+        PushStyleVar(ImGuiStyleVar.WindowMinSize, Vector2.Zero);
+        PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(0, BarSpacing));
+        PushStyleColor(ImGuiCol.WindowBg, new Vector4(0, 0, 0, 0));
 
-        if (ImGui.Begin("##Progress", OverlayFlags))
+        if (Begin("##Progress", OverlayFlags))
         {
-            Vector2 barSize = new(ImGui.GetContentRegionAvail().X, BarHeight);
-            ImDrawListPtr draw = ImGui.GetWindowDrawList();
+            Vector2 barSize = new(GetContentRegionAvail().X, BarHeight);
+            ImDrawListPtr draw = GetWindowDrawList();
 
             // imgui's progress bar draws a moving label right of the fill for some fucking reason
             // it's unreadable so we draw our own
-            uint trackColor = ImGui.GetColorU32(ImGuiCol.FrameBg);
-            uint fillColor = ImGui.GetColorU32(BarColor);
-            uint textColor = ImGui.GetColorU32(ImGuiCol.Text);
-            uint shadowColor = ImGui.GetColorU32(BarTextShadowColor);
+            uint trackColor = GetColorU32(ImGuiCol.FrameBg);
+            uint fillColor = GetColorU32(BarColor);
+            uint textColor = GetColorU32(ImGuiCol.Text);
+            uint shadowColor = GetColorU32(BarTextShadowColor);
 
             foreach (SlowTask task in tasks.Tasks)
             {
-                Vector2 barPos = ImGui.GetCursorScreenPos();
+                Vector2 barPos = GetCursorScreenPos();
                 Vector2 barEnd = barPos + barSize;
 
                 draw.AddRectFilled(barPos, barEnd, trackColor);
@@ -67,7 +69,7 @@ public sealed class ProgressOverlay(SlowTaskService tasks)
                 if (task.Value01 > 0f)
                     draw.AddRectFilled(barPos, barEnd with { X = barPos.X + barSize.X * task.Value01 }, fillColor);
 
-                Vector2 textSize = ImGui.CalcTextSize(task.Label);
+                Vector2 textSize = CalcTextSize(task.Label);
                 Vector2 textPos = new(
                     MathF.Floor(barPos.X + (barSize.X - textSize.X) * 0.5f),
                     MathF.Floor(barPos.Y + (barSize.Y - textSize.Y) * 0.5f));
@@ -75,13 +77,13 @@ public sealed class ProgressOverlay(SlowTaskService tasks)
                 draw.AddText(textPos + Vector2.One, shadowColor, task.Label);
                 draw.AddText(textPos, textColor, task.Label);
 
-                ImGui.Dummy(barSize);
+                Dummy(barSize);
             }
         }
 
-        ImGui.End();
+        End();
 
-        ImGui.PopStyleColor();
-        ImGui.PopStyleVar(5);
+        PopStyleColor();
+        PopStyleVar(5);
     }
 }

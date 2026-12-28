@@ -4,8 +4,10 @@ using System.Runtime.Loader;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Pathetic.EditorHost;
-using Pathetic.EditorHost.DI;
+using Pathetic.Editor;
+using Pathetic.Editor.DI;
+using Pathetic.Editor.ImGui;
+using Pathetic.Editor.ImGui.DI;
 using Pathetic.Renderer;
 using Pathetic.AppHost;
 
@@ -149,6 +151,7 @@ builder.Configuration.AddCommandLine(args);
 builder.Services.AddSingleton(new ContentRoot(appPath));
 module.ConfigureServices(builder.Services);
 builder.Services.AddEditor();
+builder.Services.AddEditorImGui();
 
 List<Assembly> editorAssemblies = [];
 
@@ -185,8 +188,8 @@ if (editorModuleCount == 0)
 
 using var host = builder.Build();
 
-EditorHost editor = host.Services.GetRequiredService<EditorHost>();
-editor.Register(typeof(EditorHost).Assembly);
+ImGuiEditorHost editor = host.Services.GetRequiredService<ImGuiEditorHost>();
+editor.Register(typeof(Editor).Assembly);
 foreach (Assembly assembly in editorAssemblies)
     editor.Register(assembly);
 

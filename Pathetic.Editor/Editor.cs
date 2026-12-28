@@ -1,13 +1,21 @@
+using Pathetic.Editor.Ui;
 using Pathetic.SceneGraph.Scenes;
 
-namespace Pathetic.EditorHost;
+namespace Pathetic.Editor;
 
 public abstract class Editor
 {
     public abstract string? MenuPath { get; }
+
+    public virtual string Title => MenuPath is { } path
+        ? path[(path.LastIndexOf('/') + 1)..]
+        : GetType().Name;
+
+    public virtual EditorWindowOptions? WindowOptions => null;
+
     public Scene? Scene { get; internal set; }
 
-    public abstract void Draw();
+    public abstract void Build(EditorUi ui);
 
     internal virtual void BindTarget(object? target) { }
 

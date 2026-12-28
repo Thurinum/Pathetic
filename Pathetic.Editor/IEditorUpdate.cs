@@ -1,4 +1,4 @@
-namespace Pathetic.EditorHost;
+namespace Pathetic.Editor;
 
 public interface IEditorUpdate
 {

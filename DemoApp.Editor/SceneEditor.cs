@@ -1,12 +1,11 @@
-using ImGuiNET;
 using DemoApp.Scenes;
+using Pathetic.Editor.Ui;
 using Pathetic.SceneGraph.Scenes;
 
 namespace Pathetic.App.Editor;
 
-public sealed class SceneEditor(SceneFactory sceneFactory) : EditorHost.Editor<SceneManager>
+public sealed class SceneEditor(SceneFactory sceneFactory) : Pathetic.Editor.Editor<SceneManager>
 {
-    private const string WindowTitle = "Scene";
     private const int InitialSceneIndex = 0;
 
     private IReadOnlyList<SceneObject> _content = [];
@@ -29,30 +28,17 @@ public sealed class SceneEditor(SceneFactory sceneFactory) : EditorHost.Editor<S
         _content = [.. Scene.Objects];
     }
 
-    public override void Draw()
+    public override void Build(EditorUi ui)
     {
         if (Target is null || Scene is null || _selected < 0)
             return;
 
-        IReadOnlyList<ISceneDefinition> definitions = sceneFactory.Definitions;
-        if (!ImGui.Begin(WindowTitle))
+        string[] names = [.. sceneFactory.Definitions.Select(NameOf)];
+        ui.Combo("##scene", names, () => _selected, index =>
         {
-            ImGui.End();
-            return;
-        }
-
-        if (ImGui.BeginCombo("##scene", NameOf(definitions[_selected])))
-        {
-            for (int i = 0; i < definitions.Count; i++)
-            {
-                if (ImGui.Selectable(NameOf(definitions[i]), i == _selected) && i != _selected)
-                    Load(i);
-            }
-
-            ImGui.EndCombo();
-        }
-
-        ImGui.End();
+            if (index != _selected)
+                Load(index);
+        });
     }
 
     private void Load(int index)

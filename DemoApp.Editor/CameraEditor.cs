@@ -1,17 +1,16 @@
-using System.Numerics;
-using ImGuiNET;
 using DemoApp.Components.Camera;
+using Pathetic.Editor.Ui;
 using Pathetic.Renderer.Camera;
 
 namespace Pathetic.App.Editor;
 
-public sealed class CameraEditor : Pathetic.EditorHost.Editor
+public sealed class CameraEditor : Pathetic.Editor.Editor
 {
     private const float MaxElevation = 89.9f;
 
     public override string MenuPath => "View/Camera";
 
-    public override void Draw()
+    public override void Build(EditorUi ui)
     {
         CameraControls? controls = Scene?.Objects
             .SelectMany(obj => obj.Components)
@@ -23,36 +22,16 @@ public sealed class CameraEditor : Pathetic.EditorHost.Editor
 
         controls.Parent.TryGetComponent(out CameraComponent? camera);
 
-        if (ImGui.Begin("Camera"))
+        ui.DragFloat3("Target", () => controls.Target, value => controls.Target = value, 0.05f);
+
+        ui.SliderFloat("Azimuth", () => controls.AzimuthDegrees, value => controls.AzimuthDegrees = value, 0, 360);
+        ui.SliderFloat("Elevation", () => controls.ElevationDegrees, value => controls.ElevationDegrees = value, -MaxElevation, MaxElevation);
+        ui.SliderFloat("Distance", () => controls.Distance, value => controls.Distance = value, 1, 10);
+
+        if (camera is not null)
         {
-            Vector3 target = controls.Target;
-            if (ImGui.DragFloat3("Target", ref target, 0.05f))
-                controls.Target = target;
-
-            float azimuth = controls.AzimuthDegrees;
-            if (ImGui.SliderFloat("Azimuth", ref azimuth, 0, 360))
-                controls.AzimuthDegrees = azimuth;
-
-            float elevation = controls.ElevationDegrees;
-            if (ImGui.SliderFloat("Elevation", ref elevation, -MaxElevation, MaxElevation))
-                controls.ElevationDegrees = elevation;
-
-            float distance = controls.Distance;
-            if (ImGui.SliderFloat("Distance", ref distance, 1, 10))
-                controls.Distance = distance;
-
-            if (camera is not null)
-            {
-                float focusDistance = camera.FocusDistance;
-                if (ImGui.SliderFloat("Focus Distance", ref focusDistance, 0.0f, 20.0f))
-                    camera.FocusDistance = focusDistance;
-
-                float apertureRadius = camera.ApertureRadius;
-                if (ImGui.SliderFloat("Aperture Radius", ref apertureRadius, 0.0f, 0.5f))
-                    camera.ApertureRadius = apertureRadius;
-            }
+            ui.SliderFloat("Focus Distance", () => camera.FocusDistance, value => camera.FocusDistance = value, 0.0f, 20.0f);
+            ui.SliderFloat("Aperture Radius", () => camera.ApertureRadius, value => camera.ApertureRadius = value, 0.0f, 0.5f);
         }
-
-        ImGui.End();
     }
 }

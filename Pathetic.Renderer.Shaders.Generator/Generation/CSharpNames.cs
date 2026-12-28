@@ -2,7 +2,7 @@ namespace Pathetic.Renderer.Shaders.Generator.Generation;
 
 internal static class CSharpNames
 {
-    public const string GpuNamespace = "Pathetic.Renderer.Shaders.Gpu";
+        public const string GpuNamespace = "Pathetic.Renderer.Shaders.Gpu";
 
     private static readonly HashSet<string> Keywords =
     [

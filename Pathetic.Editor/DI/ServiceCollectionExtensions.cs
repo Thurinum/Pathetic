@@ -1,9 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
-using Pathetic.EditorHost.Progress;
-using Pathetic.EditorHost.RenderPasses;
+using Pathetic.Editor.Progress;
+using Pathetic.Editor.RenderPasses;
 using Pathetic.Renderer.DI;
 
-namespace Pathetic.EditorHost.DI;
+namespace Pathetic.Editor.DI;
 
 public static class ServiceCollectionExtensions
 {
@@ -13,9 +13,8 @@ public static class ServiceCollectionExtensions
         {
             services.AddSingleton<EditorMenu>();
             services.AddSingleton<SlowTaskService>();
-            services.AddSingleton<ProgressOverlay>();
             services.AddSingleton<EditorRegistry>();
-            services.AddSingleton<EditorHost>();
+            services.AddSingleton<EditorRuntime>();
             services.AddRenderer(graph => graph
                 .AddPass<EditorSelectionMaskPass>()
                 .AddPass<EditorSelectionOutlinePass>());

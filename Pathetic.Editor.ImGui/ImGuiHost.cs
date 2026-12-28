@@ -1,15 +1,17 @@
-﻿using ImGuiNET;
+using ImGuiNET;
 using NeoVeldrid;
+using Pathetic.Renderer;
+using static ImGuiNET.ImGui;
 
-namespace Pathetic.Renderer;
+namespace Pathetic.Editor.ImGui;
 
-public sealed class ImGuiHost(RenderWindow window) : IDisposable
+public sealed class ImGuiHost(RenderWindow window) : IDisposable, IInputCapture
 {
     private ImGuiRenderer? _imgui;
     private bool _disposed;
 
     public bool IsHeadless => window.IsHeadless;
-    public bool WantsCaptureMouse => _imgui is not null && ImGui.GetIO().WantCaptureMouse;
+    public bool WantsCaptureMouse => _imgui is not null && GetIO().WantCaptureMouse;
 
     public void Initialize()
     {
@@ -25,7 +27,7 @@ public sealed class ImGuiHost(RenderWindow window) : IDisposable
             window.Height,
             autoInit: false);
 
-        ImGui.GetIO().ConfigFlags |= ImGuiConfigFlags.DockingEnable;
+        GetIO().ConfigFlags |= ImGuiConfigFlags.DockingEnable;
         _imgui.Initialize();
 
         window.Resized += OnWindowResized;
@@ -37,7 +39,7 @@ public sealed class ImGuiHost(RenderWindow window) : IDisposable
             return;
 
         _imgui!.Update(deltaTime, input);
-        ImGui.DockSpaceOverViewport(dockspace_id: 0, ImGui.GetMainViewport(), ImGuiDockNodeFlags.PassthruCentralNode | ImGuiDockNodeFlags.NoDockingOverCentralNode);
+        DockSpaceOverViewport(dockspace_id: 0, GetMainViewport(), ImGuiDockNodeFlags.PassthruCentralNode | ImGuiDockNodeFlags.NoDockingOverCentralNode);
     }
 
     [Profile]
