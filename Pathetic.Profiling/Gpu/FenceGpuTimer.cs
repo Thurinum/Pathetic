@@ -41,7 +41,8 @@ public sealed partial class FenceGpuTimer(
         _submissions.Add(new Submission(label, fence, submittedAt));
 
         cmd.Begin();
-        cmd.SetFramebuffer(device.SwapchainFramebuffer);
+        if (device.SwapchainFramebuffer is { } framebuffer)
+            cmd.SetFramebuffer(framebuffer);
     }
 
     public void Publish(GraphicsDevice device, CommandList cmd)

@@ -44,15 +44,21 @@ public sealed class SceneLoop(SceneManager sceneService, RenderWindow window, Im
             
                 rdg.Render(_deltaTime);
         
-                gui.Begin(_deltaTime, inputSnapshot);
-                GUIComponents(scene);
-                gui.End();
+                if (!window.IsHeadless)
+                {
+                    gui.Begin(_deltaTime, inputSnapshot);
+                    GUIComponents(scene);
+                    gui.End();
+                }
                 
                 sceneService.FlushDestroyed(scene);
             }
             window.EndFrame();
         }
         
+        if (window.IsHeadless)
+            window.SaveHeadlessOutput();
+
         DestroyComponents(scene);
     }
 

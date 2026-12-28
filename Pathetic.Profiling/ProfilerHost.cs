@@ -20,6 +20,8 @@ internal sealed partial class ProfilerHost : IHostedService, IDisposable
     private readonly ILogger<ProfilerHost> _logger;
     private readonly ActivityListener _listener;
     private readonly ChromeTraceWriter? _trace;
+    private readonly Lock _stopGate = new();
+    private bool _stopped;
 
     private long _lastSummary = TimeProvider.System.GetTimestamp();
 
@@ -46,7 +48,7 @@ internal sealed partial class ProfilerHost : IHostedService, IDisposable
 
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        _trace?.Dispose();
+        Stop();
         return Task.CompletedTask;
     }
 
@@ -119,8 +121,20 @@ internal sealed partial class ProfilerHost : IHostedService, IDisposable
 
     public void Dispose()
     {
-        _listener.Dispose();
-        _trace?.Dispose();
+        Stop();
+    }
+
+    private void Stop()
+    {
+        lock (_stopGate)
+        {
+            if (_stopped)
+                return;
+
+            _stopped = true;
+            _listener.Dispose();
+            _trace?.Dispose();
+        }
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{Span}: {Ms:F2} ms  {Tags}")]

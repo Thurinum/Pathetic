@@ -45,6 +45,7 @@
 
     <ItemGroup>
         <None Update="Pathetic.ini" CopyToOutputDirectory="PreserveNewest" />
+        <None Update="Pathetic.local.ini" Condition="Exists('Pathetic.local.ini')" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
         <None Update="Assets/**/*" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 

@@ -8,8 +8,13 @@ public sealed class ImGuiHost(RenderWindow window) : IDisposable
     private ImGuiRenderer? _imgui;
     private bool _disposed;
 
+    public bool IsHeadless => window.IsHeadless;
+
     public void Initialize()
     {
+        if (window.IsHeadless)
+            return;
+
         var device = window.Device;
 
         _imgui = new ImGuiRenderer(
@@ -27,6 +32,9 @@ public sealed class ImGuiHost(RenderWindow window) : IDisposable
 
     public void Begin(float deltaTime, InputSnapshot input)
     {
+        if (window.IsHeadless)
+            return;
+
         _imgui!.Update(deltaTime, input);
         ImGui.DockSpaceOverViewport(dockspace_id: 0, ImGui.GetMainViewport(), ImGuiDockNodeFlags.PassthruCentralNode | ImGuiDockNodeFlags.NoDockingOverCentralNode);
     }
@@ -34,6 +42,9 @@ public sealed class ImGuiHost(RenderWindow window) : IDisposable
     [Profile]
     public void End()
     {
+        if (window.IsHeadless)
+            return;
+
         _imgui!.Render(window.Device, window.CommandList);
     }
 
