@@ -1,29 +1,17 @@
-using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Pathetic.SceneGraph.Scenes;
 
 namespace Pathetic.Editor;
 
-public sealed class EditorRegistry(IServiceProvider services, EditorMenu menu)
+public sealed class EditorRegistry
 {
     private readonly List<Editor> _editors = [];
-    private readonly HashSet<Assembly> _assemblies = [];
 
-    public IReadOnlyList<Editor> Editors => _editors;
-
-    public void RegisterAssembly(Assembly assembly)
+    public EditorRegistry(IEnumerable<Editor> editors, IServiceProvider services, EditorMenu menu)
     {
-        if (!_assemblies.Add(assembly))
-            return;
-
-        foreach (Type type in assembly.GetTypes())
+        foreach (Editor editor in editors)
         {
-            if (type.IsAbstract || type.IsGenericTypeDefinition || !typeof(Editor).IsAssignableFrom(type))
-                continue;
-
-            Editor editor = (Editor)ActivatorUtilities.CreateInstance(services, type);
-
-            if (TargetType(type) is { } targetType)
+            if (TargetType(editor.GetType()) is { } targetType)
                 editor.BindTarget(services.GetRequiredService(targetType));
 
             _editors.Add(editor);
@@ -34,6 +22,8 @@ public sealed class EditorRegistry(IServiceProvider services, EditorMenu menu)
 
         _editors.Sort((left, right) => string.CompareOrdinal(left.MenuPath, right.MenuPath));
     }
+
+    public IReadOnlyList<Editor> Editors => _editors;
 
     public void SyncScene(Scene scene)
     {

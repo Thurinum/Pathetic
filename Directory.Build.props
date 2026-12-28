@@ -20,6 +20,14 @@
     <InterceptorsNamespaces>$(InterceptorsNamespaces);Pathetic.Profiling.Generated</InterceptorsNamespaces>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <EnableEditor Condition="'$(EnableEditor)' == ''">false</EnableEditor>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(EnableEditor)' == 'true'">
+    <DefineConstants>$(DefineConstants);EDITOR</DefineConstants>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
   </PropertyGroup>

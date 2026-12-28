@@ -1,5 +1,7 @@
 using System.Runtime.InteropServices;
 using DemoApp.Input;
+using Pathetic.Editor;
+using Pathetic.Renderer;
 using Pathetic.Renderer.Buffers;
 using Pathetic.Renderer.Camera;
 using Pathetic.Renderer.Primitives;
@@ -9,9 +11,11 @@ using Pathetic.SceneGraph.Scenes;
 
 namespace Pathetic.App.Editor;
 
-public sealed class SelectionTool : IDisposable
+public sealed class SelectionTool : IEditorUpdate, IDisposable
 {
     private readonly InputActions _input;
+    private readonly SelectionInput _selectionInput;
+    private readonly IInputCapture _inputCapture;
     private readonly IRaycastService _raycast;
     private readonly CameraProvider _camera;
     private readonly RenderScene _renderScene;
@@ -20,34 +24,43 @@ public sealed class SelectionTool : IDisposable
 
     public SelectionTool(
         InputActions input,
+        SelectionInput selectionInput,
+        IInputCapture inputCapture,
         IRaycastService raycast,
         CameraProvider camera,
         RenderScene primitives,
         SnapshotBuffer<Gpu.PrimitiveRef> selections)
     {
         _input = input;
+        _selectionInput = selectionInput;
+        _inputCapture = inputCapture;
         _raycast = raycast;
         _camera = camera;
         _renderScene = primitives;
         _selections = selections;
 
-        _input.EditorViewport.Select.Triggered += OnSelect;
+        _selectionInput.Select.Triggered += OnSelect;
         _raycast.ResultReceived += Select;
     }
 
     public IReadOnlyCollection<Selection> Selections => _selectionSet;
 
+    public void Update(float deltaTime)
+    {
+        _selectionInput.Context.Enabled = !_inputCapture.WantsCaptureMouse;
+    }
+
     public void Dispose()
     {
-        _input.EditorViewport.Select.Triggered -= OnSelect;
+        _selectionInput.Select.Triggered -= OnSelect;
         _raycast.ResultReceived -= Select;
     }
 
-    private void OnSelect() => TrySelect(toggle: _input.EditorViewport.Shift.Value);
+    private void OnSelect() => TrySelect(toggle: _input.Viewport.Shift.Value);
 
     private void TrySelect(bool toggle)
     {
-        Gpu.Ray ray = _camera.ScreenToCamera(_input.EditorViewport.MousePosition.Value.XY);
+        Gpu.Ray ray = _camera.ScreenToCamera(_selectionInput.MousePosition.Value.XY);
         _raycast.Raycast(new RaycastRequest(ray.Origin, ray.Direction, toggle));
     }
 

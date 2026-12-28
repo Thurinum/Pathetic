@@ -1,4 +1,3 @@
-using System.Reflection;
 using NeoVeldrid;
 using Pathetic.Editor.ImGui.Progress;
 using Pathetic.Editor.Ui;
@@ -16,8 +15,6 @@ public sealed class ImGuiEditorHost(
     ProgressOverlay overlay)
 {
     private bool _initialized;
-
-    public void Register(Assembly assembly) => runtime.Register(assembly);
 
     public void Draw(Scene scene, float deltaTime, InputSnapshot input)
     {

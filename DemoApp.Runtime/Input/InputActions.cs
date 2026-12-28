@@ -4,15 +4,15 @@ namespace DemoApp.Input;
 
 public sealed class InputActions
 {
-    public EditorViewportContext EditorViewport { get; } = new();
+    public ViewportContext Viewport { get; } = new();
     public InputContext[] All { get; }
     
     public InputActions()
     {
-        All = [EditorViewport.Context];
+        All = [Viewport.Context];
     }
     
-    public sealed class EditorViewportContext
+    public sealed class ViewportContext
     {
         public InputAction_Bool Focus { get; } = new()
         {
@@ -165,56 +165,15 @@ public sealed class InputActions
             ],
         };
 
-        public InputAction_Bool Select { get; } = new()
-        {
-            Name = "Select",
-            Bindings =
-            [
-                new InputBindingSpec(Handle("Mouse and Keyboard",
-                        "MouseLeft"),
-                    [
-                    ],
-                    [
-                    ]),
-            ],
-            Processors =
-            [
-            ],
-            Triggers =
-            [
-                new Press<bool>()
-            ],
-        };
-
-        public InputAction_Vector2 MousePosition { get; } = new()
-        {
-            Name = "MousePosition",
-            Bindings =
-            [
-                new InputBindingSpec(Handle("Mouse and Keyboard",
-                        "MousePosition01"),
-                    [
-                    ],
-                    [
-                    ]),
-            ],
-            Processors =
-            [
-            ],
-            Triggers =
-            [
-            ],
-        };
-
         public InputContext Context { get; }
 
-        public EditorViewportContext()
+        public ViewportContext()
         {
             Context = new InputContext
             {
-                Name = "EditorViewport",
+                Name = "Viewport",
                 Enabled = true,
-                Actions = [Focus, Orbit, Pan, Zoom, Shift, Select, MousePosition],
+                Actions = [Focus, Orbit, Pan, Zoom, Shift],
             };
         }
 

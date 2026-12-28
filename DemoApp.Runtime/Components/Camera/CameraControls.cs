@@ -27,10 +27,10 @@ public class CameraControls(InputActions input, IInputCapture inputCapture) : Co
 
     protected override void Update(float deltaTime)
     {
-        input.EditorViewport.Context.Enabled = !inputCapture.WantsCaptureMouse;
+        input.Viewport.Context.Enabled = !inputCapture.WantsCaptureMouse;
             
-        Vector2 orbit = input.EditorViewport.Orbit.Value;
-        if (input.EditorViewport.Shift.Value)
+        Vector2 orbit = input.Viewport.Orbit.Value;
+        if (input.Viewport.Shift.Value)
         {
             Pan();
         }
@@ -61,13 +61,13 @@ public class CameraControls(InputActions input, IInputCapture inputCapture) : Co
         Vector3 forward = -OrbitDirection();
         Vector3 right = Vector3.Normalize(Vector3.Cross(forward, Vector3.UnitY));
         Vector3 up = Vector3.Normalize(Vector3.Cross(right, forward));
-        Vector2 pan = input.EditorViewport.Pan.Value;
+        Vector2 pan = input.Viewport.Pan.Value;
         Target -= (right * pan.X + up * pan.Y) * (Distance * PanSensitivity);
     }
 
     private void Zoom()
     {
-        float zoom = input.EditorViewport.Zoom.Value;
+        float zoom = input.Viewport.Zoom.Value;
         Distance = Math.Clamp(Distance * MathF.Exp(-zoom), MinDistance, MaxDistance);
     }
 

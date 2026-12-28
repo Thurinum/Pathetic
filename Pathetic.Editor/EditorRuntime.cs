@@ -1,4 +1,3 @@
-using System.Reflection;
 using Pathetic.Editor.Progress;
 using Pathetic.SceneGraph.Scenes;
 
@@ -10,8 +9,6 @@ public sealed class EditorRuntime(
     IEnumerable<IEditorUpdate> updates)
 {
     public IReadOnlyList<Editor> Editors => registry.Editors;
-
-    public void Register(Assembly assembly) => registry.RegisterAssembly(assembly);
 
     public void Update(float deltaTime)
     {
